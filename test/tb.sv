@@ -31,7 +31,11 @@ module gasket_tb (axi_if.master bus);
 	
 	endtask: axi_write
 
-/*
+/*  automatic axi_read_req()
+inputs:
+- read_addr (address to read from subordinate)
+- valid (1 by default, can change for testing purposes)
+- ready ( == , ==)
 this task drives the read address on the axi bus to the slave, as well as driving read address valid, and read ready
 valid and ready are 1 by default - can leave the last two fields blank when calling this task
 */
@@ -41,8 +45,10 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 		bus.RREADY <= ready;
 	endtask: axi_read
 
-/* TASK DESCRIPTION
-
+/* axi_read_ack()
+No inputs or outputs.
+Simply waits for read address ready signal from subordinate to complete handshake.
+Lowers read address and valid (manager) signals on the bus once handshake is complete.
 */
 	task automatic axi_read_ack();
 		while (bus.ARREADY ~= 1'b1) begin
@@ -52,11 +58,12 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 		bus.ARVALID <= '0;
 	endtask: axi_read_ack
 
-/* TASK DESCRIPTION
-
+/* automatic axi_read_data()
+output:
+- read_data (data read from subordinate once it is ready to receive)
 */
 	task automatic axi_read_data(output data_t read_data);
-		while (bus.RVALID ~= 1'b1) begin
+		while (bus.RVALID ~= 1'b1) begin // 
 			@(posedge clk);
 		end
 		read_data <= bus.RDATA
@@ -66,7 +73,7 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 inputs:
 - addr (write address)
 - data (write data)
-- addr_valid (1 by default, can set to zero for testing purposes)4
+- addr_valid (1 by default, can set to zero for testing purposes)
 - data_valid ( == , ==)
 - resp_ready ( == , ==)
 */
@@ -78,8 +85,9 @@ inputs:
 		bus.BREADY <= resp_ready;
 	endtask axi_write_req
 
-/* TASK DESCRIPTION
-
+/* axi_write_ack()
+No inputs/outputs.
+Simply waits for handshake with subordinate module with fork/join.
 */
 	task automatic axi_write_ack();
 		// fork/join - instead of while loop so each ready signal is evaluated asynchronously
@@ -95,8 +103,8 @@ inputs:
 		join
 	endtask: axi_write_ack
 
-/* TASK DESCRIPTION
-
+/* axi_write_data()
+- 
 */
 	task automatic axi_write_data();
 
@@ -115,7 +123,5 @@ inputs:
 		$dumpfile("./vcd/gasket_tb.vcd");
 		$dumpvars(0, gasket_tb);
 	end
-
-
 
 endmodule: gasket_tb
