@@ -2,6 +2,13 @@ package gasket_pkg;
 
     parameter DWORD_WIDTH = 32;
 
+typedef enum logic [1:0] {
+    AXI_OKAY   = 2'b00,  // Successful access
+    AXI_EXOKAY = 2'b01,  // Exclusive access (not used in AXI4-Lite)
+    AXI_SLVERR = 2'b10,  // Subordinate error
+    AXI_DECERR = 2'b11   // Decode error
+} axi_resp_t;
+
 // Format Field (DW0 [30:29])
 typedef enum logic [1:0] {
     FMT_3DW_NO_DATA = 2'b00,  // e.g., MRd32
@@ -38,7 +45,12 @@ typedef struct packed {
     logic [9:0]  length;      // [9:0]   Payload Length in DWORDs (10'd1 = 1 DW, 10'd0 = 1024 DW)
 } tlp_packet_dw0_t;
 
-// 
+// PCIe Completion Status codes (3-bit)
+    parameter logic [15:0] COMPLETER_ID = 16'h0000;
+    parameter logic [2:0]  CPL_SC = 3'b000; // Successful Completion
+    parameter logic [2:0]  CPL_UR = 3'b001; // Unsupported Request
+    parameter logic [31:0] BAR0_BASE = 0;
+
 typedef union packed {
     logic [31:0] raw;             
 
@@ -85,24 +97,29 @@ typedef struct packed {
 } tlp_packet_DW3;
 
 // all in all TLP packet for PCIE  
+typedef struct packed {
+    tlp_packet_dw0_t dw0;
+    tlp_packet_dw1_u dw1;
+    tlp_packet_dw2_u dw2;
+    tlp_packet_DW3   dw3;
+} tlp_payload_t;
 
 typedef union packed {
 
-    struct packed{
-        tlp_packet_dw0_t dw0;
-        tlp_packet_dw1_u dw1;
-        tlp_packet_dw2_u dw2;
-        tlp_packet_DW3   dw3;
-    } payload;
+    tlp_payload_t     payload;
 
     logic [3:0][31:0] tlp_packet;
 
 } tlp_packet_128b_u;
 
 // axi package components
-    typedef logic [DWORD_WIDTH-1:0] data_t;
-    typedef logic [DWORD_WIDTH-1:0] addr_t;
+typedef logic [DWORD_WIDTH-1:0] data_t;
+typedef logic [DWORD_WIDTH-1:0] addr_t;
 
-
+typedef enum logic[3:0] {
+        IDLE,
+        REQ_WAIT,
+        SEND
+    } pcie_sram_state_t;
 
 endpackage
