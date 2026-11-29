@@ -67,6 +67,8 @@ always_comb begin
     unique case (current_state)
         W_CAPTURE: begin
             // Fully capture a write, in possibility that a Read occurs in between AW and W
+            
+            // Capture if we are in the middle of a write transaction
             write_pending = aw_received || w_received;
             
             bus.AWREADY = !aw_received;
