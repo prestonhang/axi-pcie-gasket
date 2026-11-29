@@ -2,4 +2,4 @@
 clear 
 rm -rf work/
 
-vsim -c -do run.do
+vsim -c -do ./sim/run.do

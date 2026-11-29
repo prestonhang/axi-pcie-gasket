@@ -26,90 +26,130 @@ module gasket_tb ();
 		#CLK_PERIOD; // extra clock cycle for buffer
 	endtask: rst_sequence
 
-//
-	task automatic axi_write();
-	
-	endtask: axi_write
 
-/*  automatic axi_read_req()
-inputs:
-- read_addr (address to read from subordinate)
-- valid (1 by default, can change for testing purposes)
-- ready ( == , ==)
-this task drives the read address on the axi bus to the slave, as well as driving read address valid, and read ready
-valid and ready are 1 by default - can leave the last two fields blank when calling this task
+// AXI READ TASKS
+
+/* axi_read_req()
+	this task drives the read address on the axi bus to the slave, as well as driving read address valid, and read ready
+	valid and ready are 1 by default - can leave the last two fields blank when calling this task
 */
-	task automatic axi_read_req(input addr_t read_addr, input bit valid = 1, input bit ready = 1);
-		axi_bus.ARADDR <= read_addr; 
-		axi_bus.ARVALID <= valid;
-		axi_bus.RREADY <= ready;
-	endtask: axi_read_req
+task automatic axi_read_req(
+	input addr_t read_addr, // address to read from subordinate
+	input bit valid = 1, // 1 by default, can change for testing purposes
+	input bit ready = 1 // ==
+);
+	axi_bus.ARADDR <= read_addr; 
+	axi_bus.ARVALID <= valid;
+	axi_bus.RREADY <= ready;
+endtask: axi_read_req
 
 /* axi_read_ack()
-No inputs or outputs.
 Simply waits for read address ready signal from subordinate to complete handshake.
 Lowers read address and valid (manager) signals on the bus once handshake is complete.
 */
-	task automatic axi_read_ack();
-		while (axi_bus.ARREADY != 1'b1) begin
-			@(posedge clk);
-		end
-		axi_bus.ARADDR <= '0; 
-		axi_bus.ARVALID <= '0;
-	endtask: axi_read_ack
+task automatic axi_read_ack();
+	while (axi_bus.ARREADY != 1'b1) begin
+		@(posedge clk);
+	end
+	axi_bus.ARADDR <= '0; 
+	axi_bus.ARVALID <= '0;
+endtask: axi_read_ack
 
-/* automatic axi_read_data()
+/* axi_read_data()
 No inputs.
 output:
 - read_data (data read from subordinate once it is ready to receive)
 */
-	task automatic axi_read_data(output data_t read_data);
-		while (axi_bus.RVALID != 1'b1) begin
-			@(posedge clk);
-		end
-		read_data = axi_bus.RDATA;
-	endtask: axi_read_data
+task automatic axi_read_data(
+	output data_t read_data
+);
+	while (axi_bus.RVALID != 1'b1) begin
+		@(posedge clk);
+	end
+	read_data = axi_bus.RDATA;
+endtask: axi_read_data
 
-/* TASK DESCRIPTION
-inputs:
-- addr (write address)
-- data (write data)
-- addr_valid (1 by default, can set to zero for testing purposes)
-- data_valid ( == , ==)
-- resp_ready ( == , ==)
+
+// AXI WRITE TASKS
+
+/* axi_write_req()
+	description goes here
 */
-	task automatic axi_write_req(input addr_t addr, input data_t data, input bit addr_valid = 1, input bit data_valid = 1, input bit resp_ready = 1);
-		axi_bus.AWADDR <= addr;
-		axi_bus.AWVALID <= addr_valid;
-		axi_bus.WDATA <= data;
-		axi_bus.WVALID <= data_valid;
-		axi_bus.BREADY <= resp_ready;
-	endtask: axi_write_req
+task automatic axi_write_req(
+	input addr_t addr, // write address
+	input data_t data, // write data
+	input bit addr_valid = 1, // 1 by default, can set to zero for testing purposes
+	input bit data_valid = 1, // ==
+	input bit resp_ready = 1 // ==
+);
+	axi_bus.AWADDR <= addr;
+	axi_bus.AWVALID <= addr_valid;
+	axi_bus.WDATA <= data;
+	axi_bus.WVALID <= data_valid;
+	axi_bus.BREADY <= resp_ready;
+	// assert WSTRB to 0xFF here?
+	axi_bus.WSTRB <= '1;
+endtask: axi_write_req
 
 /* axi_write_ack()
-No inputs/outputs.
 Simply waits for handshake with subordinate module with fork/join.
 */
-	task automatic axi_write_ack();
-		// fork/join - instead of while loop so each ready signal is evaluated asynchronously
-		fork
-			begin 
-				@(posedge clk iff bus.AWREADY == 1'b1);
-				bus.AWVALID <= 0;
-			end
-			begin
-				@(posedge clk iff bus.WREADY == 1'b1);
-				bus.WVALID <= 0;
-			end
-		join
-	endtask: axi_write_ack
+task automatic axi_write_ack(
+	input int timeout_cycles = 100
+);
+fork
+    begin : aw_w_handshakes
+      fork
+        begin
+          if (axi_bus.AWVALID) begin
+            @(posedge clk iff axi_bus.AWREADY == 1'b1);
+            axi_bus.AWVALID <= 1'b0;
+          end
+        end
+        begin
+          if (axi_bus.WVALID) begin
+            @(posedge clk iff axi_bus.WREADY == 1'b1);
+            axi_bus.WVALID <= 1'b0;
+            axi_bus.WSTRB  <= '0;
+          end
+        end
+      join
+    end
 
-/* axi_write_data()
+    begin : watchdog_timer
+      repeat (timeout_cycles) @(posedge clk);
+      $error("[%0t] AXI4-Lite AW/W Handshake Timeout after %0d cycles!", $time, timeout_cycles);
+    end
+  join_any
+  disable fork;
+	
+	// reset write address, write data, ready, and write strobe
+	axi_bus.AWADDR <= addr_t'(0);
+	axi_bus.WDATA <= data_t'(0);
+
+	// de-assert WSTRB to 0x00 here?
+	axi_bus.WSTRB <= '0;
+endtask: axi_write_ack
+
+/* axi_write_ready_ack()
 - 
 */
-	task automatic axi_write_data();
-
-	endtask: axi_write_data
+task automatic axi_write_ready_ack(
+	input int timeout_cycles = 100,
+	output logic [1:0] bresp
+);
+	fork
+		begin
+			@(posedge clk iff (axi_bus.BREADY == 1'b1 && axi_bus.BVALID == 1'b1)) 
+			axi_bus.BREADY <= 1'b0;
+		end
+		begin
+			repeat (timeout_cycles) @(posedge clk);
+			$error("[%0t] AXI4-Lite BVALID timeout after %0d cycles!", $time, timeout_cycles);
+		end
+	join_any
+	disable fork;
+endtask: axi_write_ready_ack
 
 // draft test scenarios:
 /*
