@@ -12,10 +12,11 @@ module gasket_tb (axi_if.master bus);
 
 // interface instantiation
 	pcie_if pcie_bus (clk, rst_n);
-	axi_if axi_bus();
+	axi_if axi_bus(clk, rst_n);
 
 // DUT instantiation
-	top  (clk, rst_n);
+	// top (clk, rst_n);
+
 
 
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
@@ -62,7 +63,12 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 	endtask: axi_read_data
 
 /* TASK DESCRIPTION
-
+inputs:
+- addr (write address)
+- data (write data)
+- addr_valid (1 by default, can set to zero for testing purposes)4
+- data_valid ( == , ==)
+- resp_ready ( == , ==)
 */
 	task automatic axi_write_req(input addr_t addr, input data_t data, input bit addr_valid = 1, input bit data_valid = 1, input bit resp_ready = 1);
 		bus.AWADDR <= addr;
@@ -76,22 +82,14 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 
 */
 	task automatic axi_write_ack();
-		// might change this to fork/join to assess handshakes in parallel
-
-		// OPTION 1: combined while loop
-		while(~(AWREADY == 1'b1 && WREADY == 1'b1)) begin
-			@(posedge clk);
-		end
-
-
-		// OPTION 2: fork/join
+		// fork/join - instead of while loop so each ready signal is evaluated asynchronously
 		fork
 			begin 
-				while(bus.AWREADY ~= 1'b1) @(posedge clk);
+				@(posedge clk iff bus.AWREADY == 1'b1);
 				bus.AWVALID <= 0;
 			end
 			begin
-				while(bus.WREADY ~= 1'b1) @(posedge clk);
+				@(posedge clk iff bus.WREADY == 1'b1);
 				bus.WVALID <= 0;
 			end
 		join
@@ -109,11 +107,13 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 	initial begin
 		rst_sequence(); // consumes 3 clock cycles
 
+
 	end
 	
 // variable dump
 	initial begin
-
+		$dumpfile("./vcd/gasket_tb.vcd");
+		$dumpvars(0, gasket_tb);
 	end
 
 
