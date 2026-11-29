@@ -25,6 +25,8 @@ interface axi_if(input logic clk, input logic rst_n);
 // write data channel
 	data_t WDATA;
 	logic [4-1:0] WSTRB;
+	logic WREADY;
+	logic WVALID;
 
 // write response channel
 	logic BRESP;
@@ -38,7 +40,8 @@ interface axi_if(input logic clk, input logic rst_n);
 					output RREADY,
 					output AWADDR, AWCACHE, AWPROT, AWVALID,
 					input AWREADY,
-					output WDATA, WSTRB,
+					input WREADY,
+					output WDATA, WSTRB, WVALID,
 					input BRESP, BVALID,
 					output BREADY
 					);
@@ -50,7 +53,8 @@ interface axi_if(input logic clk, input logic rst_n);
 					input RREADY,
 					input AWADDR, AWCACHE, AWPROT, AWVALID,
 					output AWREADY,
-					input WDATA, WSTRB,
+					output WREADY,
+					input WDATA, WSTRB, WVALID,
 					output BRESP, BVALID,
 					input BREADY
 					);
