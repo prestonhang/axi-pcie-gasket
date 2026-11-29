@@ -4,6 +4,7 @@ PCIe-to-SRAM endpoint (completer)
 Receives request TLPs from the gasket, carries them out on the SRAM,
 and returns completion TLPs for reads.
 
+Contributors: Gally Huang
 */
 
 import gasket_pkg::*;

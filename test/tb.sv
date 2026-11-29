@@ -1,6 +1,7 @@
-import gasket_pkg::*
+import gasket_pkg::*;
 
-module gasket_tb (axi_if.master bus);
+module gasket_tb ();
+
 	parameter CLK_PERIOD = 10; // 10ns period clk
 	
 	logic clk = 0;
@@ -11,11 +12,11 @@ module gasket_tb (axi_if.master bus);
 	always #(CLK_PERIOD/2) clk = ~clk;
 
 // interface instantiation
-	pcie_if pcie_bus (clk, rst_n);
-	axi_if axi_bus();
+	pcie_if pcie_bus(clk, rst_n);
+	axi_if 	axi_bus(clk, rst_n);
 
 // DUT instantiation
-	top  (clk, rst_n);
+	top  DUT(clk, rst_n);
 
 
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
@@ -35,42 +36,42 @@ this task drives the read address on the axi bus to the slave, as well as drivin
 valid and ready are 1 by default - can leave the last two fields blank when calling this task
 */
 	task automatic axi_read_req(input addr_t read_addr, input bit valid = 1, input bit ready = 1);
-		bus.ARADDR <= read_addr; 
-		bus.ARVALID <= valid;
-		bus.RREADY <= ready;
-	endtask: axi_read
+		axi_bus.ARADDR <= read_addr; 
+		axi_bus.ARVALID <= valid;
+		axi_bus.RREADY <= ready;
+	endtask: axi_read_req
 
 /* TASK DESCRIPTION
 
 */
 	task automatic axi_read_ack();
-		while (bus.ARREADY ~= 1'b1) begin
+		while (axi_bus.ARREADY != 1'b1) begin
 			@(posedge clk);
 		end
-		bus.ARADDR <= '0; 
-		bus.ARVALID <= '0;
+		axi_bus.ARADDR <= '0; 
+		axi_bus.ARVALID <= '0;
 	endtask: axi_read_ack
 
 /* TASK DESCRIPTION
 
 */
 	task automatic axi_read_data(output data_t read_data);
-		while (bus.RVALID ~= 1'b1) begin
+		while (axi_bus.RVALID != 1'b1) begin
 			@(posedge clk);
 		end
-		read_data <= bus.RDATA
+		read_data = axi_bus.RDATA;
 	endtask: axi_read_data
 
 /* TASK DESCRIPTION
 
 */
 	task automatic axi_write_req(input addr_t addr, input data_t data, input bit addr_valid = 1, input bit data_valid = 1, input bit resp_ready = 1);
-		bus.AWADDR <= addr;
-		bus.AWVALID <= addr_valid;
-		bus.WDATA <= data;
-		bus.WVALID <= data_valid;
-		bus.BREADY <= resp_ready;
-	endtask axi_write_req
+		axi_bus.AWADDR <= addr;
+		axi_bus.AWVALID <= addr_valid;
+		axi_bus.WDATA <= data;
+		axi_bus.WVALID <= data_valid;
+		axi_bus.BREADY <= resp_ready;
+	endtask: axi_write_req
 
 /* TASK DESCRIPTION
 
@@ -79,7 +80,7 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 		// might change this to fork/join to assess handshakes in parallel
 
 		// OPTION 1: combined while loop
-		while(~(AWREADY == 1'b1 && WREADY == 1'b1)) begin
+		while(~(axi_bus.AWREADY == 1'b1 && axi_bus.WREADY == 1'b1)) begin
 			@(posedge clk);
 		end
 
@@ -87,12 +88,12 @@ valid and ready are 1 by default - can leave the last two fields blank when call
 		// OPTION 2: fork/join
 		fork
 			begin 
-				while(bus.AWREADY ~= 1'b1) @(posedge clk);
-				bus.AWVALID <= 0;
+				while(axi_bus.AWREADY != 1'b1) @(posedge clk);
+				axi_bus.AWVALID <= 0;
 			end
 			begin
-				while(bus.WREADY ~= 1'b1) @(posedge clk);
-				bus.WVALID <= 0;
+				while(axi_bus.WREADY != 1'b1) @(posedge clk);
+				axi_bus.WVALID <= 0;
 			end
 		join
 	endtask: axi_write_ack
