@@ -59,6 +59,7 @@ Lowers read address and valid (manager) signals on the bus once handshake is com
 	endtask: axi_read_ack
 
 /* automatic axi_read_data()
+No inputs.
 output:
 - read_data (data read from subordinate once it is ready to receive)
 */
@@ -110,10 +111,31 @@ Simply waits for handshake with subordinate module with fork/join.
 
 	endtask: axi_write_data
 
+// draft test scenarios:
+/*
+	1. valid writes to all addresses
+	2. valid reads of all addresses
+	3. overwrite initial writes
+		- tests write after read
+	4. re-read new addresses
+		- tests read after write 
+	5. invalid writes to all addresses
+		- tests handshake
+	6. valid reads from all addresses
+		- tests handshake
+	7. invalid reads from all addresses
+		- caps off previous test cases
+	8. valid writes to all addresses
+	9. valid writes to all addresses
+	10. valid reads from all addresses
+	11. random stimulus 
+*/
 
 // testbench stimulus	
 	initial begin
 		rst_sequence(); // consumes 3 clock cycles
+
+
 
 
 	end
