@@ -87,8 +87,8 @@ task automatic axi_write_req(
 	axi_bus.WDATA <= data;
 	axi_bus.WVALID <= data_valid;
 	axi_bus.BREADY <= resp_ready;
-	// assert WSTRB to 0xFF here?
 	axi_bus.WSTRB <= '1;
+	@(posedge clk);
 endtask: axi_write_req
 
 /* axi_write_ack()
@@ -100,13 +100,13 @@ task automatic axi_write_ack(
 fork
     begin : aw_w_handshakes
       fork
-        begin
+        begin // write address handshake
           if (axi_bus.AWVALID) begin
             @(posedge clk iff axi_bus.AWREADY == 1'b1);
             axi_bus.AWVALID <= 1'b0;
           end
         end
-        begin
+        begin // write data handshake
           if (axi_bus.WVALID) begin
             @(posedge clk iff axi_bus.WREADY == 1'b1);
             axi_bus.WVALID <= 1'b0;
@@ -123,11 +123,9 @@ fork
   join_any
   disable fork;
 	
-	// reset write address, write data, ready, and write strobe
+	// de-assert write address, data, and strobe
 	axi_bus.AWADDR <= addr_t'(0);
 	axi_bus.WDATA <= data_t'(0);
-
-	// de-assert WSTRB to 0x00 here?
 	axi_bus.WSTRB <= '0;
 endtask: axi_write_ack
 
@@ -141,6 +139,7 @@ task automatic axi_write_ready_ack(
 	fork
 		begin
 			@(posedge clk iff (axi_bus.BREADY == 1'b1 && axi_bus.BVALID == 1'b1)) 
+			bresp = axi_bus.BRESP;
 			axi_bus.BREADY <= 1'b0;
 		end
 		begin
@@ -148,7 +147,7 @@ task automatic axi_write_ready_ack(
 			$error("[%0t] AXI4-Lite BVALID timeout after %0d cycles!", $time, timeout_cycles);
 		end
 	join_any
-	disable fork;
+	disable fork; // if timeout/handshake occurs, kill thread waiting for handshake/timeout and move on
 endtask: axi_write_ready_ack
 
 // draft test scenarios:
