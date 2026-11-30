@@ -1,0 +1,339 @@
+$date
+	Sun Nov 29 16:32:01 2026
+$end
+$version
+	QuestaSim Version 2021.3_1
+$end
+$timescale
+	1ns
+$end
+
+$scope module gasket_tb $end
+$var parameter 32 ! CLK_PERIOD $end
+$var reg 1 " clk $end
+$var reg 1 # rst_n $end
+
+$scope task rst_sequence $end
+$upscope $end
+
+$scope task axi_read_req $end
+$upscope $end
+
+$scope task axi_read_ack $end
+$upscope $end
+
+$scope task axi_read_data $end
+$upscope $end
+
+$scope task axi_write_req $end
+$upscope $end
+
+$scope task axi_write_ack $end
+
+$scope begin aw_w_handshakes $end
+$upscope $end
+
+$scope begin watchdog_timer $end
+$upscope $end
+$upscope $end
+
+$scope task axi_write_ready_ack $end
+$upscope $end
+
+$scope module DUT $end
+$var wire 1 $ clk $end
+$var wire 1 % rst_n $end
+
+$scope module I_axi_pcie $end
+$var reg 2 & current_state [1:0] $end
+$var reg 2 ' next_state [1:0] $end
+$var reg 1 ( read_enable $end
+$var reg 1 ) write_pending $end
+$var reg 1 * write_collision $end
+
+$scope module read $end
+$var wire 1 + read_enable $end
+$var reg 2 , current_state [1:0] $end
+$var reg 2 - next_state [1:0] $end
+$var reg 32 . araddr_latched [31:0] $end
+$var reg 8 / tag_latched [7:0] $end
+$var reg 32 0 rdata [31:0] $end
+$var reg 2 1 rresp [1:0] $end
+$var reg 128 2 rx_packet [127:0] $end
+$upscope $end
+
+$scope module write $end
+$var reg 1 3 write_pending $end
+$var reg 2 4 current_state [1:0] $end
+$var reg 2 5 next_state [1:0] $end
+$var reg 32 6 awaddr_latched [31:0] $end
+$var reg 32 7 wdata_latched [31:0] $end
+$var reg 4 8 wstrb_latched [3:0] $end
+$var reg 1 9 aw_received $end
+$var reg 1 : w_received $end
+$upscope $end
+$upscope $end
+
+$scope module I_pcie_sram $end
+$var parameter 32 ; DEPTH $end
+$var parameter 32 < DATA_W $end
+$var parameter 32 = ADDR_W $end
+$var wire 1 $ clk $end
+$var wire 1 % rst_n $end
+$var reg 32 > pcie_packet_dw0 [31:0] $end
+$var reg 32 ? pcie_packet_dw1 [31:0] $end
+$var reg 32 @ pcie_packet_dw2 [31:0] $end
+$var reg 32 A pcie_packet_dw3 [31:0] $end
+$var reg 128 B full_pcie_packet_tx [127:0] $end
+$var reg 128 C full_pcie_packet_rx [127:0] $end
+$var reg 1 D rnw $end
+$var reg 32 E sram_wdata [31:0] $end
+$var reg 32 F sram_rdata [31:0] $end
+$var reg 4 G sram_we [3:0] $end
+$var reg 1 H sram_en $end
+$var reg 10 I sram_addr [9:0] $end
+$var reg 4 J first_be [3:0] $end
+$var reg 16 K saved_req_id [15:0] $end
+$var reg 8 L saved_tag [7:0] $end
+$var reg 4 M saved_first_be [3:0] $end
+$var reg 7 N saved_lower_addr [6:0] $end
+$var reg 1 O saved_in_bar0 $end
+$var reg 32 P saved_rd_data [31:0] $end
+$var reg 1 Q in_bar0 $end
+$var reg 4 R curr_state [3:0] $end
+$var reg 4 S next_state [3:0] $end
+
+$scope begin decoding $end
+$upscope $end
+
+$scope begin cpl_builder $end
+$upscope $end
+
+$scope module I_sram $end
+$var parameter 32 T DEPTH $end
+$var parameter 32 U DATA_W $end
+$var parameter 32 V ADDR_W $end
+$var parameter 32 W NBYTES $end
+$var wire 1 $ clk $end
+$var wire 1 % rst_n $end
+$var wire 1 X en $end
+$var wire 1 Y we [3] $end
+$var wire 1 Z we [2] $end
+$var wire 1 [ we [1] $end
+$var wire 1 \ we [0] $end
+$var wire 1 ] addr [9] $end
+$var wire 1 ^ addr [8] $end
+$var wire 1 _ addr [7] $end
+$var wire 1 ` addr [6] $end
+$var wire 1 a addr [5] $end
+$var wire 1 b addr [4] $end
+$var wire 1 c addr [3] $end
+$var wire 1 d addr [2] $end
+$var wire 1 e addr [1] $end
+$var wire 1 f addr [0] $end
+$var wire 1 g wdata [31] $end
+$var wire 1 h wdata [30] $end
+$var wire 1 i wdata [29] $end
+$var wire 1 j wdata [28] $end
+$var wire 1 k wdata [27] $end
+$var wire 1 l wdata [26] $end
+$var wire 1 m wdata [25] $end
+$var wire 1 n wdata [24] $end
+$var wire 1 o wdata [23] $end
+$var wire 1 p wdata [22] $end
+$var wire 1 q wdata [21] $end
+$var wire 1 r wdata [20] $end
+$var wire 1 s wdata [19] $end
+$var wire 1 t wdata [18] $end
+$var wire 1 u wdata [17] $end
+$var wire 1 v wdata [16] $end
+$var wire 1 w wdata [15] $end
+$var wire 1 x wdata [14] $end
+$var wire 1 y wdata [13] $end
+$var wire 1 z wdata [12] $end
+$var wire 1 { wdata [11] $end
+$var wire 1 | wdata [10] $end
+$var wire 1 } wdata [9] $end
+$var wire 1 ~ wdata [8] $end
+$var wire 1 !! wdata [7] $end
+$var wire 1 "! wdata [6] $end
+$var wire 1 #! wdata [5] $end
+$var wire 1 $! wdata [4] $end
+$var wire 1 %! wdata [3] $end
+$var wire 1 &! wdata [2] $end
+$var wire 1 '! wdata [1] $end
+$var wire 1 (! wdata [0] $end
+$var reg 32 )! rdata [31:0] $end
+$upscope $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0"
+1#
+bx &
+b0 '
+1(
+0)
+0*
+bx ,
+b0 -
+bx .
+bx /
+bx 0
+bx 1
+b0x00101000000000000000000000000x000000000000000000x0000000000x00xxxxxxxxxxxxxxxxxxxxxxxx0xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2
+03
+bx 4
+b0 5
+bx 6
+bx 7
+bx 8
+x9
+x:
+bx >
+bx ?
+bx @
+bx A
+b0 B
+b0x00101000000000000000000000000x000000000000000000x0000000000x00xxxxxxxxxxxxxxxxxxxxxxxx0xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx C
+1D
+b0 E
+bx F
+b0 G
+0H
+b0 I
+b0 J
+bx K
+bx L
+bx M
+bx N
+xO
+bx P
+1Q
+bx )!
+bx R
+b0 S
+b1010 !
+b10000000000 ;
+b100000 <
+b1010 =
+b10000000000 T
+b100000 U
+b1010 V
+b100 W
+1%
+0$
+1+
+0(!
+0'!
+0&!
+0%!
+0$!
+0#!
+0"!
+0!!
+0~
+0}
+0|
+0{
+0z
+0y
+0x
+0w
+0v
+0u
+0t
+0s
+0r
+0q
+0p
+0o
+0n
+0m
+0l
+0k
+0j
+0i
+0h
+0g
+0f
+0e
+0d
+0c
+0b
+0a
+0`
+0_
+0^
+0]
+0\
+0[
+0Z
+0Y
+0X
+$end
+#5
+1"
+1$
+b0 R
+b0 ,
+b0 4
+b0 &
+x3
+b0x 5
+b0x -
+x*
+x)
+x(
+x+
+b0 -
+b0x -
+#10
+0#
+0"
+0%
+0$
+b0 )!
+b0 K
+b0 L
+b0 M
+b0 N
+0O
+b0 P
+b0 .
+b0 /
+b0 0
+b0 1
+b0 6
+b0 7
+b0 8
+09
+0:
+b0 F
+b0 5
+03
+b0 -
+b0x -
+b0 C
+b1010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 C
+b1010000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000 C
+0)
+b0 -
+b1010000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000 2
+b0x -
+#15
+1"
+1$
+#20
+1#
+0"
+1%
+0$
+#25
+1"
+1$
+b0x ,
+b0 -

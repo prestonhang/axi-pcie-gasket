@@ -1,7 +1,7 @@
 module axi_fsm_write (
-    axi_if.slave bus,
-    arbiter_if.FSM tx,
-    output logic write_pending
+    axi_if.slave    bus,
+    arbiter_if.fsm  tx,
+    output logic    write_pending
 );
     
 import gasket_pkg::*;

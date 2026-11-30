@@ -11,7 +11,7 @@
 *********************************/
 module axi_fsm_read (
     axi_if.slave bus,               // AXI signals
-    arbiter_if.FSM tx,              // Arbiter handles traffic for R/W 
+    arbiter_if.fsm tx,              // Arbiter handles traffic for R/W 
     pcie_if.RX pcie,                // PCIe packets returned
     input logic read_enable         // Stalling/Backpressure
 );

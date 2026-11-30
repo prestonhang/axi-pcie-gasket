@@ -57,6 +57,7 @@ module pcie_sram (
         .DATA_W(DATA_W)
     ) I_sram(
         .clk(clk),
+        .rst_n(rst_n),
         .en(sram_en),
         .we(sram_we),
         .addr(sram_addr),
@@ -132,6 +133,9 @@ module pcie_sram (
                     next_state = IDLE;
                 end
 
+            end
+            default: begin
+                next_state = IDLE;
             end
 
         endcase

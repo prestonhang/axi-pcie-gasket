@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 import gasket_pkg::*;
 
 module gasket_tb;
@@ -16,7 +17,12 @@ module gasket_tb;
 	axi_if 	axi_bus(clk, rst_n);
 
 // DUT instantiation
-	top DUT(clk, rst_n);
+	top DUT(
+		.clk(clk), 
+		.rst_n(rst_n),
+		.axi_slv(axi_bus)
+	);
+
 
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
 	task automatic rst_sequence();
@@ -199,10 +205,9 @@ endtask: axi_write_ready_ack
 	end
 	
 // variable dump
-/*
 	initial begin
-		$dumpfile("./vcd/gasket_tb.vcd");
-		$dumpvars(0, gasket_tb);
+		$dumpfile("gasket_tb.vcd");
+		$dumpvars(0);
 	end
-*/
+
 endmodule: gasket_tb
