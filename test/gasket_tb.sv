@@ -129,21 +129,33 @@ task automatic axi_read(
 	output data_t      data,
 	output logic [1:0] resp,
 	output bit         timed_out,
-	input  int         timeout_cycles = 10
+	input  bit         addr_valid     = 1,
+	input  bit         rready         = 1,
+	input  int         timeout_cycles = 100
 );
-	bit read_addr_timeout, read_data_timeout;
-	data = 'x;  resp = 2'bxx;  timed_out = 0;
+	bit ar_to, r_to;
+	bit expect_r;
 
-	axi_read_req(addr);                                  // drive ARADDR/ARVALID/RREADY
-	axi_read_ack(read_addr_timeout, 1, timeout_cycles);              // AR handshake
-	if (read_addr_timeout) begin // if timeout on read req handshake
+	data      = 'x;
+	resp      = 2'bxx;
+	timed_out = 0;
+	expect_r  = addr_valid && rready;
+
+	axi_read_req(addr, addr_valid, rready);
+	axi_read_ack(ar_to, addr_valid, timeout_cycles);
+	if (ar_to) begin
 		timed_out = 1;
 		axi_drive_idle();
 		return;
 	end
 
-	axi_read_data(resp, data, read_data_timeout, timeout_cycles);     // R handshake, captures data/resp
-	timed_out = read_data_timeout;
+	if (expect_r) begin
+		axi_read_data(resp, data, r_to, timeout_cycles);
+		timed_out = r_to;
+	end
+	else begin
+		axi_bus.RREADY <= 1'b0;
+	end
 endtask: axi_read
 
 
@@ -262,21 +274,33 @@ task automatic axi_write(
 	input  data_t      data,
 	output logic [1:0] resp,
 	output bit         timed_out,
-	input  int         timeout_cycles = 10
+	input  bit         addr_valid     = 1,
+	input  bit         data_valid     = 1,
+	input  bit         resp_ready     = 1,
+	input  int         timeout_cycles = 100
 );
 	bit aw_w_to, b_to;
-	resp = 2'bxx;  timed_out = 0;
+	bit expect_b;
 
-	axi_write_req(addr, data);                           // drive AW, W, BREADY together
-	axi_write_ack(aw_w_to, 1, 1, timeout_cycles);        // AW and W handshakes (concurrent inside)
+	resp      = 2'bxx;
+	timed_out = 0;
+	expect_b  = addr_valid && data_valid && resp_ready;
+
+	axi_write_req(addr, data, addr_valid, data_valid, resp_ready);
+	axi_write_ack(aw_w_to, addr_valid, data_valid, timeout_cycles);
 	if (aw_w_to) begin
 		timed_out = 1;
 		axi_drive_idle();
 		return;
 	end
 
-	axi_write_resp(resp, b_to, timeout_cycles);          // B handshake
-	timed_out = b_to;
+	if (expect_b) begin
+		axi_write_resp(resp, b_to, timeout_cycles);
+		timed_out = b_to;
+	end
+	else begin
+		axi_bus.BREADY <= 1'b0;   // no B phase; don't leave BREADY hanging
+	end
 endtask: axi_write
 
 // valid writes of the provided data value to all addresses
@@ -415,6 +439,112 @@ task automatic scenario_3(
 	$display("scenario_3 done: %0d error(s)", num_errors);
 endtask: scenario_3
 
+// scenario 5: write then sequential read to/from the same address, for every address
+task automatic scenario_5(
+	input  data_t base,
+	output int    num_errors
+);
+	data_t      rd_data;
+	data_t      expected;
+	logic [1:0] axi_response;
+	bit         timed_out;
+	axi_resp_t  resp_e;
+	addr_t      addr;
+
+	num_errors = 0;
+
+	for (int i = 0; i < 1024; i++) begin
+		addr     = addr_t'(i * 4);
+		expected = base + data_t'(i);
+
+		// write
+		axi_write(.addr(addr), .data(expected),
+		          .resp(axi_response), .timed_out(timed_out));
+		if (timed_out) begin
+			$error("[%0t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
+			num_errors++;
+			break;
+		end
+		resp_e = axi_resp_t'(axi_response);
+		if (resp_e != AXI_OKAY) begin
+			$error("[%0t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
+			num_errors++;
+		end
+
+		// read back immediately
+		axi_read(.addr(addr), .data(rd_data),
+		         .resp(axi_response), .timed_out(timed_out));
+		if (timed_out) begin
+			$error("[%0t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
+			num_errors++;
+			break;
+		end
+		resp_e = axi_resp_t'(axi_response);
+		if (resp_e != AXI_OKAY) begin
+			$error("[%0t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
+			num_errors++;
+		end
+		else if (rd_data !== expected) begin
+			$error("[%0t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
+			       $time, addr, expected, rd_data);
+			num_errors++;
+		end
+	end
+
+	$display("scenario_5 done: %0d error(s)", num_errors);
+endtask: scenario_5
+
+// invalid writes: withhold AWVALID and/or WVALID; the DUT must not respond or modify memory
+task automatic scenario_6(
+	input  data_t poison_base,    // must differ from the data already in memory
+	input  bit    addr_valid,
+	input  bit    data_valid,
+	input  int    num_addrs,      // 1024 for the full sweep
+	output int    num_errors
+);
+	logic [1:0] axi_response;
+	bit         timed_out;
+	addr_t      addr;
+	bit         timeout_ok;
+
+	num_errors = 0;
+	timeout_ok = (addr_valid != data_valid);   // AW-only / W-only: subordinate may legally stall
+
+	if (addr_valid && data_valid) begin
+		$error("scenario_6: both valid bits set, ending task and not proceeding with valid writes with dirty data");
+		num_errors++;
+		return;
+	end
+
+	for (int i = 0; i < num_addrs; i++) begin
+		addr = addr_t'(i * 4); // to handle byte offset/addressing
+		// write operation to addr
+		axi_write(.addr(addr), .data(poison_base + data_t'(i)),
+		          .resp(axi_response), .timed_out(timed_out),
+		          .addr_valid(addr_valid), .data_valid(data_valid),
+		          .timeout_cycles(10)); // can shorten number of stall cycles
+		// timeout gate
+		if (timed_out && !timeout_ok) begin
+			$error("[%0t] scenario_6: unexpected timeout at 0x%0h", $time, addr);
+			num_errors++;
+			break;
+		end
+
+		// no response may appear for an incomplete write
+		repeat (4) begin
+			@(posedge clk); // bvalid would appear 4 clock cycles later 
+			if (axi_bus.BVALID === 1'b1) begin
+				$error("[%0t] scenario_6: BVALID asserted for incomplete write at 0x%0h", $time, addr);
+				num_errors++;
+				break;
+			end
+		end
+	end
+
+	$display("scenario_6 (aw_valid=%0b, w_valid=%0b) done: %0d error(s)",
+	         addr_valid, data_valid, num_errors);
+endtask: scenario_6
+
 
 // draft test scenarios:
 /*
@@ -438,6 +568,7 @@ endtask: scenario_3
 
 	8. invalid reads from all addresses
 		- caps off previous test cases
+
 	9. valid writes to all addresses
 	10. valid writes to all addresses
 	11. valid reads from all addresses
@@ -448,14 +579,18 @@ endtask: scenario_3
 
 // testbench stimulus	
 	initial begin
-		int num_errors;
+		int errs1, errs2, errs3, errs4, errs5, errs6, errs7;
 		rst_sequence(); // consumes 3 clock cycles
 		
 		// valid writes to all addresses
-		scenario_1(data_t'(20), num_errors);
+		scenario_1(data_t'(20), errs1);
 		scenario_2(data_t'(20), errs2);
 		scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
 		scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
+		scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
+
+		scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
+		scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
 
 		$finish;
 	end
