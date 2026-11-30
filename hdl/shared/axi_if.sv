@@ -11,7 +11,7 @@ interface axi_if(input logic clk, input logic rst_n);
 
 // read data channel
 	data_t RDATA;
-	logic RRESP;
+	logic [1:0] RRESP;
 	logic RVALID;
 	logic RREADY;
 
@@ -29,7 +29,7 @@ interface axi_if(input logic clk, input logic rst_n);
 	logic WVALID;
 
 // write response channel
-	logic BRESP;
+	logic [1:0] BRESP;
 	logic BVALID;
 	logic BREADY;
 
