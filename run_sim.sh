@@ -5,4 +5,4 @@ rm -rf gen/
 mkdir -p gen/
 cd gen/
 
-vsim -c -do ../sim/run.do
+vsim -c -do ../run.do
