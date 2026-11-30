@@ -21,6 +21,8 @@ logic [3:0]                 wstrb_latched;
 logic                       aw_received;
 logic                       w_received;
 
+assign write_pending = aw_received || w_received;
+
 always_ff @(posedge bus.clk or negedge bus.rst_n) begin
     if (!bus.rst_n) begin
         current_state <= W_CAPTURE;
@@ -81,7 +83,6 @@ end
 always_comb begin
     tx.req = 0;
     tx.packet = '0;
-    write_pending = 0;
 
     bus.AWREADY = 0;
     bus.WREADY = 0;
@@ -90,7 +91,6 @@ always_comb begin
 
     unique case (current_state)
         W_CAPTURE: begin
-            write_pending = aw_received || w_received;
 
             bus.AWREADY = !aw_received;
             bus.WREADY = !w_received;
@@ -98,7 +98,6 @@ always_comb begin
 
         W_SEND_MWR: begin
             tx.req = 1;
-            write_pending = 1;
 
             // Packet Header
             tx.packet.payload.dw0.fmt = FMT_3DW_DATA;
