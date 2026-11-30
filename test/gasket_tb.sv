@@ -98,7 +98,7 @@ module gasket_tb;
 		output logic [1:0] rresp,
 		output data_t      read_data,
 		output bit         timed_out,
-		input  int         timeout_cycles = 100
+		input  int         timeout_cycles = 10
 	);
 	// default assignments
 		rresp     = 2'bxx;
@@ -124,27 +124,27 @@ module gasket_tb;
 		axi_bus.RREADY <= 1'b0;
 	endtask: axi_read_data
 
-	task automatic axi_read(
-		input  addr_t      addr,
-		output data_t      data,
-		output logic [1:0] resp,
-		output bit         timed_out,
-		input  int         timeout_cycles = 10
-	);
-		bit ar_to, r_to;
-		data = 'x;  resp = 2'bxx;  timed_out = 0;
+task automatic axi_read(
+	input  addr_t      addr,
+	output data_t      data,
+	output logic [1:0] resp,
+	output bit         timed_out,
+	input  int         timeout_cycles = 10
+);
+	bit read_addr_timeout, read_data_timeout;
+	data = 'x;  resp = 2'bxx;  timed_out = 0;
 
-		axi_read_req(addr);                                  // drive ARADDR/ARVALID/RREADY
-		axi_read_ack(ar_to, 1, timeout_cycles);              // AR handshake
-		if (ar_to) begin
-			timed_out = 1;
-			axi_drive_idle();
-			return;
-		end
+	axi_read_req(addr);                                  // drive ARADDR/ARVALID/RREADY
+	axi_read_ack(read_addr_timeout, 1, timeout_cycles);              // AR handshake
+	if (read_addr_timeout) begin // if timeout on read req handshake
+		timed_out = 1;
+		axi_drive_idle();
+		return;
+	end
 
-		axi_read_data(resp, data, r_to, timeout_cycles);     // R handshake, captures data/resp
-		timed_out = r_to;
-	endtask: axi_read
+	axi_read_data(resp, data, read_data_timeout, timeout_cycles);     // R handshake, captures data/resp
+	timed_out = read_data_timeout;
+endtask: axi_read
 
 
 /* AXI WRITE TASKS */
@@ -184,7 +184,7 @@ module gasket_tb;
 		output bit timed_out,
 		input  bit expect_aw       = 1,
 		input  bit expect_w        = 1,
-		input  int timeout_cycles  = 100
+		input  int timeout_cycles  = 10
 	);
 		timed_out = 0;
 
@@ -233,7 +233,7 @@ module gasket_tb;
 	task automatic axi_write_resp(
 		output logic [1:0] bresp,
 		output bit         timed_out,
-		input  int         timeout_cycles = 100
+		input  int         timeout_cycles = 10
 	);
 		bresp     = 2'bxx;
 		timed_out = 0;
@@ -279,6 +279,54 @@ task automatic axi_write(
 	timed_out = b_to;
 endtask: axi_write
 
+// valid writes of the provided data value to all addresses
+task automatic scenario_1(
+	input data_t wr_data
+);
+	logic [1:0] axi_response;
+	logic timed_out;
+	axi_resp_t resp_e;
+
+	for(int i = 0; i < 1024; i++) begin // can replace 1024 with a parameter if it gets defined in the package
+		axi_write(.addr(addr_t'(i)), .data(wr_data),
+					.resp(axi_response), .timed_out(timed_out)); // write to subordinate module, takes multiple cycles
+		if (timed_out) begin
+			$error("write timed out");
+			// can easily add error counter incrementer here
+		end
+		else if (axi_resp_t'(axi_response) != AXI_OKAY) begin
+			resp_e = axi_resp_t'(axi_response);
+			$error("write returned %s", resp_e.name());
+			// error_counter++?
+		end
+	end
+endtask: scenario_1
+
+// valid reads from all addresses
+task automatic scenario_2(
+	output data_t rd_data,
+	output logic [1:0] axi_response
+);
+	logic timed_out;
+	axi_resp_t resp_e;
+
+	for(int i = 0; i < 1024; i++) begin // can replace 1024 with a parameter if it gets defined in the package
+		axi_read(.addr(addr_t'(i)), .data(rd_data),
+					.resp(axi_response), .timed_out(timed_out)); // write to subordinate module, takes multiple cycles
+		if (timed_out) begin
+			$error("write timed out");
+			// can easily add error counter incrementer here
+		end
+		else if (axi_resp_t'(axi_response) != AXI_OKAY) begin
+			resp_e = axi_resp_t'(axi_response);
+			$error("read returned %s", resp_e.name());
+			// error_counter++?
+		end
+	end
+
+
+
+endtask: scenario_2
 
 
 // draft test scenarios:
@@ -305,8 +353,9 @@ endtask: axi_write
 // testbench stimulus	
 	initial begin
 		rst_sequence(); // consumes 3 clock cycles
-		valid writes to all addresses
-
+		
+		// valid writes to all addresses
+		scenario_1('1);
 
 		$finish;
 	end
