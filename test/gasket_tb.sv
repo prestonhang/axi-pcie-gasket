@@ -16,7 +16,7 @@ module gasket_tb;
 	axi_if 	axi_bus(clk, rst_n);
 
 // DUT instantiation
-	top DUT(clk, rst_n);
+	top DUT(clk, rst_n, axi_bus, pcie_bus);
 
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
 	task automatic rst_sequence();
@@ -37,10 +37,10 @@ task automatic axi_read_req(
 	input bit valid = 1, // 1 by default, can change for testing purposes
 	input bit ready = 1 // ==
 );
+	@(posedge clk);
 	axi_bus.ARADDR <= read_addr; 
 	axi_bus.ARVALID <= valid;
 	axi_bus.RREADY <= ready;
-	@(posedge clk);
 endtask: axi_read_req
 
 /* axi_read_ack()
@@ -52,9 +52,11 @@ task automatic axi_read_ack(
 );
 	fork
 		begin
-			@(posedge clk iff (axi_bus.ARREADY == 1'b1));
-			axi_bus.ARADDR <= '0; 
-			axi_bus.ARVALID <= '0;
+			if (axi_bus.ARVALID) begin
+				@(posedge clk iff (axi_bus.ARVALID == 1'b1 && axi_bus.ARREADY == 1'b1));
+				axi_bus.ARADDR  <= '0; 
+				axi_bus.ARVALID <= '0;
+			end
 		end
 		begin
 			repeat(timeout_cycles) @(posedge clk);
@@ -71,17 +73,19 @@ output:
 */
 task automatic axi_read_data(
 	input int timeout_cycles = 100,
+	output logic [1:0] rresp,
 	output data_t read_data
 );
 	fork
 		begin
 			@(posedge clk iff (axi_bus.RVALID == 1'b1 && axi_bus.RREADY == 1'b1));
 			read_data = axi_bus.RDATA;
+			rresp = axi_bus.RRESP;
 			axi_bus.RREADY <= 1'b0;
 		end
 		begin
 			repeat(timeout_cycles) @(posedge clk);
-      		$error("[%0t] AXI4-Lite AR Handshake Timeout after %0d cycles!", $time, timeout_cycles);
+      		$error("[%0t] AXI4-Lite R Handshake Timeout after %0d cycles!", $time, timeout_cycles);
 		end
 	join_any
 	disable fork;
@@ -101,13 +105,13 @@ task automatic axi_write_req(
 	input bit data_valid = 1, // ==
 	input bit resp_ready = 1 // ==
 );
+	@(posedge clk);
 	axi_bus.AWADDR <= addr;
 	axi_bus.AWVALID <= addr_valid;
 	axi_bus.WDATA <= data;
 	axi_bus.WVALID <= data_valid;
 	axi_bus.BREADY <= resp_ready;
 	axi_bus.WSTRB <= '1;
-	@(posedge clk);
 endtask: axi_write_req
 
 /* axi_write_ack()
