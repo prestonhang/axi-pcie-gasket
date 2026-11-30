@@ -1,6 +1,6 @@
 import gasket_pkg::*;
 
-module gasket_tb();
+module gasket_tb;
 
 	parameter CLK_PERIOD = 10; // 10ns period clk
 	
@@ -16,8 +16,7 @@ module gasket_tb();
 	axi_if 	axi_bus(clk, rst_n);
 
 // DUT instantiation
-	top  DUT(clk, rst_n);
-
+	top DUT(clk, rst_n);
 
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
 	task automatic rst_sequence();
@@ -48,13 +47,21 @@ endtask: axi_read_req
 Simply waits for read address ready signal from subordinate to complete handshake.
 Lowers read address and valid (manager) signals on the bus once handshake is complete.
 */
-task automatic axi_read_ack();
-	@(posedge clk iff ())
-	while (axi_bus.ARREADY != 1'b1) begin
-		@(posedge clk);
-	end
-	axi_bus.ARADDR <= '0; 
-	axi_bus.ARVALID <= '0;
+task automatic axi_read_ack(
+	input int timeout_cycles = 100
+);
+	fork
+		begin
+			@(posedge clk iff (axi_bus.ARREADY == 1'b1));
+			axi_bus.ARADDR <= '0; 
+			axi_bus.ARVALID <= '0;
+		end
+		begin
+			repeat(timeout_cycles) @(posedge clk);
+      		$error("[%0t] AXI4-Lite AR Handshake Timeout after %0d cycles!", $time, timeout_cycles);
+		end
+	join_any
+	disable fork;
 endtask: axi_read_ack
 
 /* axi_read_data()
@@ -178,7 +185,7 @@ endtask: axi_write_ready_ack
 
 
 
-
+		$finish;
 	end
 	
 // variable dump
