@@ -50,7 +50,7 @@ module pcie_sram (
 
 
 
-    assign in_bar0 = (full_pcie_packet_tx.dw2.mem_req.address[29 : 2 + ADDR_W] == BAR0_BASE[31 : 2 + ADDR_W]);
+    assign in_bar0 = (full_pcie_packet_tx.dw2.mem_req.address[29 : ADDR_W] == BAR0_BASE[31 : 2 + ADDR_W]);
 
     sram #(
         .DEPTH(DEPTH),
@@ -108,7 +108,7 @@ module pcie_sram (
                 if(pcie_sramEP_if.tx_valid) begin
                     sram_en   = in_bar0 && 
                                 (rnw || (!rnw && |(first_be)));
-                    sram_addr = full_pcie_packet_tx.dw2.mem_req.address[(2 + ADDR_W) - 1:2];
+                    sram_addr = full_pcie_packet_tx.dw2.mem_req.address[ADDR_W - 1:0];
 
 
                 // PCIE WRITES are POSTED.
@@ -178,7 +178,7 @@ module pcie_sram (
                                      full_pcie_packet_tx.dw1.mem_req.req_func};
                 saved_tag        <= full_pcie_packet_tx.dw1.mem_req.tag;
                 saved_first_be   <= first_be;
-                saved_lower_addr <= {full_pcie_packet_tx.dw2.mem_req.address[6:2], 2'b00};
+                saved_lower_addr <= {full_pcie_packet_tx.dw2.mem_req.address[4:0], 2'b00};
                 saved_in_bar0    <= in_bar0;
             end
 
