@@ -23,8 +23,6 @@ module gasket_tb;
 		.axi_slv(axi_bus)
 	);
 
-	top DUT(clk, rst_n, axi_bus, pcie_bus);
-
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
 	task automatic rst_sequence();
 		#CLK_PERIOD rst_n = 0; // rst_n is initialized to '1', so drive it to '0' after 1 CLK_PERIOD
