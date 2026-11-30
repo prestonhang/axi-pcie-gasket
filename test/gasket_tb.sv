@@ -70,12 +70,22 @@ output:
 - read_data (data read from subordinate once it is ready to receive)
 */
 task automatic axi_read_data(
+	input int timeout_cycles = 100,
 	output data_t read_data
 );
-	while (axi_bus.RVALID != 1'b1) begin
-		@(posedge clk);
-	end
-	read_data = axi_bus.RDATA;
+	fork
+		begin
+			@(posedge clk iff (axi_bus.RVALID == 1'b1 && axi_bus.RREADY == 1'b1));
+			read_data = axi_bus.RDATA;
+			axi_bus.RREADY <= 1'b0;
+		end
+		begin
+			repeat(timeout_cycles) @(posedge clk);
+      		$error("[%0t] AXI4-Lite AR Handshake Timeout after %0d cycles!", $time, timeout_cycles);
+		end
+	join_any
+	disable fork;
+
 endtask: axi_read_data
 
 
@@ -189,9 +199,10 @@ endtask: axi_write_ready_ack
 	end
 	
 // variable dump
+/*
 	initial begin
 		$dumpfile("./vcd/gasket_tb.vcd");
 		$dumpvars(0, gasket_tb);
 	end
-
+*/
 endmodule: gasket_tb

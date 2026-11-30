@@ -1,6 +1,6 @@
 # do run.do
 # QuestaSim-64 vlog 2021.3_1 Compiler 2021.08 Aug 15 2021
-# Start time: 16:19:20 on Nov 29,2026
+# Start time: 16:23:33 on Nov 29,2026
 # vlog -lint ../hdl/shared/gasket_pkg.sv ../hdl/shared/arbiter_if.sv ../hdl/shared/axi_if.sv ../hdl/shared/pcie_if.sv ../hdl/submodules/axi_fsm_read.sv ../hdl/submodules/axi_fsm_write.sv ../hdl/axi_lite_subordinate.sv ../hdl/pcie_sram.sv ../hdl/sram.sv ../hdl/top.sv ../test/gasket_tb.sv 
 # -- Compiling package gasket_pkg
 # -- Compiling package arbiter_if_sv_unit
@@ -18,22 +18,18 @@
 # -- Compiling module sram
 # -- Compiling package top_sv_unit
 # -- Compiling module top
-# ** Warning: ../test/gasket_tb.sv(194): (vlog-2623) Undefined variable: gasket_tb.
 # -- Compiling package gasket_tb_sv_unit
 # -- Compiling module gasket_tb
-# ** Warning: ../test/gasket_tb.sv(194): (vlog-2623) Undefined variable: gasket_tb.
 # 
 # Top level modules:
 # 	axi_lite_subordinate
 # 	pcie_sram
 # 	gasket_tb
-# End time: 16:19:20 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 2
+# End time: 16:23:33 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
 # vsim -voptargs=""+acc"" work.gasket_tb 
-# Start time: 16:19:20 on Nov 29,2026
+# Start time: 16:23:33 on Nov 29,2026
 # ** Note: (vsim-3812) Design is being optimized...
-# ** Warning: ../test/gasket_tb.sv(194): (vopt-2623) Undefined variable: gasket_tb.
-# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=1.
 # //  Questa Sim-64
 # //  Version 2021.3_1 linux_x86_64 Aug 15 2021
 # //
@@ -58,10 +54,7 @@
 # Loading work.axi_if(fast__1)
 # Loading work.top_sv_unit(fast)
 # Loading work.top(fast)
-# ** Error: (vsim-7) Failed to open VCD file "./vcd/gasket_tb.vcd" in write mode.
-# No such file or directory. (errno = ENOENT)    : ../test/gasket_tb.sv(193)
-#    Time: 0 ns  Iteration: 0  Instance: /gasket_tb
-# ** Note: $finish    : ../test/gasket_tb.sv(188)
+# ** Note: $finish    : ../test/gasket_tb.sv(197)
 #    Time: 30 ns  Iteration: 0  Instance: /gasket_tb
-# End time: 16:19:21 on Nov 29,2026, Elapsed time: 0:00:01
-# Errors: 1, Warnings: 1
+# End time: 16:23:33 on Nov 29,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
