@@ -53,8 +53,32 @@ always_ff @(posedge bus.clk or negedge bus.rst_n) begin
     end
 end
 
+
 always_comb begin
     next_state = current_state;
+
+    unique case (current_state)
+        W_CAPTURE: begin
+            if (aw_received && w_received)
+                next_state = W_SEND_MWR;
+        end
+
+        W_SEND_MWR: begin
+            if (tx.done)
+                next_state = W_DRIVE_BRESP;
+        end
+
+        W_DRIVE_BRESP: begin
+            if (bus.BREADY)
+                next_state = W_CAPTURE;
+        end
+
+        default:
+            next_state = W_CAPTURE;
+    endcase
+end
+
+always_comb begin
     tx.req = 0;
     tx.packet = '0;
     write_pending = 0;
@@ -66,19 +90,16 @@ always_comb begin
 
     unique case (current_state)
         W_CAPTURE: begin
-            // Fully capture a write, in possibility that a Read occurs in between AW and W
-            
-            // Capture if we are in the middle of a write transaction
             write_pending = aw_received || w_received;
-            
+
             bus.AWREADY = !aw_received;
             bus.WREADY = !w_received;
-            next_state = (aw_received && w_received) ? W_SEND_MWR : W_CAPTURE;
         end
+
         W_SEND_MWR: begin
             tx.req = 1;
             write_pending = 1;
-            // Construct MWr TLP
+
             // Packet Header
             tx.packet.payload.dw0.fmt = FMT_3DW_DATA;
             tx.packet.payload.dw0.tlp_type = TYPE_MEM;
@@ -86,25 +107,23 @@ always_comb begin
 
             // Packet Request
             tx.packet.payload.dw1.mem_req.tag = 8'h00;
-            tx.packet.payload.dw1.mem_req.first_dw_be = wstrb_latched;  // WSTRB determines the bytes to use in WDATA
+            tx.packet.payload.dw1.mem_req.first_dw_be = wstrb_latched;
             tx.packet.payload.dw1.mem_req.last_dw_be = 4'h0;
 
-            // Packet address
+            // Packet Address
             tx.packet.payload.dw2.mem_req.address = awaddr_latched[31:2];
 
             // Packet Data
             tx.packet.payload.dw3.raw_data = wdata_latched;
-
-            next_state = (tx.done) ? W_DRIVE_BRESP : W_SEND_MWR;
         end
+
         W_DRIVE_BRESP: begin
-            write_pending = 0;
             bus.BVALID = 1;
             bus.BRESP = AXI_OKAY;
-            next_state = (bus.BREADY) ? W_CAPTURE : W_DRIVE_BRESP;
         end
-        default:
-            next_state = W_CAPTURE;
+
+        default: begin
+        end
     endcase
 end
 

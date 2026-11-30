@@ -34,6 +34,8 @@ logic [DWORD_WIDTH-1:0]     rdata;
 axi_resp_t                  rresp;
 tlp_packet_128b_u           rx_packet;
 
+assign rx_packet = pcie.rx_data;
+
 always_ff @(posedge bus.clk or negedge bus.rst_n) begin
     if (!bus.rst_n) begin
         current_state <= IDLE;
@@ -72,22 +74,52 @@ end
 
 always_comb begin
     next_state = current_state;
+
+    case (current_state)
+        IDLE: begin
+            if (bus.ARVALID && bus.ARREADY)
+                next_state = TX_MRD;
+        end
+
+        TX_MRD: begin
+            if (tx.done)
+                next_state = WAIT_CPLD;
+        end
+
+        WAIT_CPLD: begin
+            if (pcie.rx_valid && pcie.rx_ready && pcie.rx_last) begin
+                if (rx_packet.payload.dw0.tlp_type == TYPE_CPL &&
+                    rx_packet.payload.dw2.cpl.tag == tag_latched)
+                    next_state = DRIVE_DATA;
+            end
+        end
+
+        DRIVE_DATA: begin
+            if (bus.RREADY)
+                next_state = IDLE;
+        end
+
+        default:
+            next_state = IDLE;
+    endcase
+end
+
+always_comb begin
     tx.req = 0;
     tx.packet = '0;
     pcie.rx_ready = 0;
-    rx_packet = pcie.rx_data;
 
     bus.ARREADY = 0;
     bus.RVALID = 0;
-    bus.RDATA = 0;
-    bus.RRESP = 0;
+    bus.RDATA = '0;
+    bus.RRESP = AXI_OKAY;
+
     case (current_state)
         IDLE: begin
             bus.ARREADY = read_enable;
-            next_state = (bus.ARVALID && bus.ARREADY) ? TX_MRD : IDLE;
         end
+
         TX_MRD: begin
-            // Construct Memory Read TLP and ask Arbiter to transmit 
             tx.req = 1;
 
             // Packet Header
@@ -100,31 +132,22 @@ always_comb begin
             tx.packet.payload.dw1.mem_req.first_dw_be = 4'hF;
             tx.packet.payload.dw1.mem_req.last_dw_be = 4'h0;
 
-            // Packet address
+            // Packet Address
             tx.packet.payload.dw2.mem_req.address = araddr_latched[31:2];
-
-            next_state = (tx.done) ? WAIT_CPLD : TX_MRD;
         end
+
         WAIT_CPLD: begin
             pcie.rx_ready = 1;
-
-            // On valid response
-            if (pcie.rx_valid && pcie.rx_ready && pcie.rx_last) begin
-                //  Check for matching TLP response and tag
-                if (rx_packet.payload.dw0.tlp_type == TYPE_CPL && rx_packet.payload.dw2.cpl.tag == tag_latched) begin
-                    next_state = DRIVE_DATA;
-                end
-            end
         end
+
         DRIVE_DATA: begin
-            // Drive AXI Outputs
             bus.RDATA = rdata;
             bus.RRESP = rresp;
             bus.RVALID = 1;
-            next_state = (bus.RREADY) ? IDLE : DRIVE_DATA;
         end
-        default:
-            next_state = IDLE;
+
+        default: begin
+        end
     endcase
 end
 
