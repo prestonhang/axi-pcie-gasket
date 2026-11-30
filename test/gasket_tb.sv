@@ -1,6 +1,6 @@
 import gasket_pkg::*;
 
-module gasket_tb ();
+module gasket_tb();
 
 	parameter CLK_PERIOD = 10; // 10ns period clk
 	
@@ -41,6 +41,7 @@ task automatic axi_read_req(
 	axi_bus.ARADDR <= read_addr; 
 	axi_bus.ARVALID <= valid;
 	axi_bus.RREADY <= ready;
+	@(posedge clk);
 endtask: axi_read_req
 
 /* axi_read_ack()
@@ -48,6 +49,7 @@ Simply waits for read address ready signal from subordinate to complete handshak
 Lowers read address and valid (manager) signals on the bus once handshake is complete.
 */
 task automatic axi_read_ack();
+	@(posedge clk iff ())
 	while (axi_bus.ARREADY != 1'b1) begin
 		@(posedge clk);
 	end
