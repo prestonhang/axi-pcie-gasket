@@ -317,7 +317,7 @@ task automatic scenario_1(
 
 	num_errors = 0;
 
-	for (int i = 0; i < 1024; i++) begin
+	for (int i = 0; i < SRAM_DEPTH; i++) begin
 		addr = addr_t'(i * byte_offset);   // word-aligned byte address
 
 		axi_write(.addr(addr), .data(wr_data + data_t'(i)),
@@ -354,7 +354,7 @@ task automatic scenario_2(
 
 	num_errors = 0;
 
-	for (int i = 0; i < 1024; i++) begin
+	for (int i = 0; i < SRAM_DEPTH; i++) begin
 		addr     = addr_t'(i * byte_offset);
 		expected = wr_data + data_t'(i);
 
@@ -398,7 +398,7 @@ task automatic scenario_3(
 
 	num_errors = 0;
 
-	for (int i = 0; i < 1024; i++) begin
+	for (int i = 0; i < SRAM_DEPTH; i++) begin
 		addr         = addr_t'(i * byte_offset);
 		expected_old = old_base + data_t'(i);
 
@@ -455,7 +455,7 @@ task automatic scenario_5(
 
 	num_errors = 0;
 
-	for (int i = 0; i < 1024; i++) begin
+	for (int i = 0; i < SRAM_DEPTH; i++) begin
 		addr     = addr_t'(i * byte_offset);
 		expected = base + data_t'(i);
 
@@ -501,7 +501,7 @@ task automatic scenario_6(
 	input  data_t poison_base,    // must differ from the data already in memory
 	input  bit    addr_valid,
 	input  bit    data_valid,
-	input  int    num_addrs,      // 1024 for the full sweep
+	input  int    num_addrs,
 	output int    num_errors
 );
 	logic [1:0] axi_response;
@@ -549,7 +549,7 @@ endtask: scenario_6
 
 // invalid reads: ARVALID held low; the DUT must not respond, and is self-checked
 task automatic scenario_8(
-	input  int num_addrs,       // 1024 for the full sweep
+	input  int num_addrs,
 	output int num_errors
 );
 	data_t      rd_data;
@@ -599,7 +599,7 @@ task automatic scenario_13(
 	bit         w_to, r_to;
 	int         skew, w_delay, r_delay;
 
-	for (int i = 0; i < 1024; i++) begin
+	for (int i = 0; i < SRAM_DEPTH; i++) begin
 		addr_t addr = addr_t'(i * byte_offset);
 
 		// skew cycles through -max_skew..+max_skew
@@ -700,18 +700,19 @@ endtask: scenario_13
 		scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
 		scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
 
-		scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
+		scenario_6(data_t'(32'hDEAD_0000), 0, 0, SRAM_DEPTH, errs6);   // in-valid address and data channels 
 		scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
 
-		scenario_8(1024, errs8); // erranous writes
+		scenario_8(SRAM_DEPTH, errs8); // erranous writes
 		scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
 
 		scenario_1(data_t'(32'hFF00_0000), errs10); // valid writes
 		scenario_1(data_t'(32'h0000_0000), errs11); // more valid writes
 		scenario_2(data_t'(32'h0000_0000), errs12); // valid reads, should read the "more valid writes"
 
-		// scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
-		// scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
+		scenario_1(data_t'(32'h5A5A_0000), errs1);
+		scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
+		scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
 
 		$finish;
 	end
@@ -719,7 +720,7 @@ endtask: scenario_13
 // variable dump
 	initial begin
 		$dumpfile("gasket_tb.vcd");
-		$dumpvars(0);
+		$dumpvars(0, gasket_tb);
 	end
 
 endmodule: gasket_tb
