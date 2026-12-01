@@ -17,7 +17,7 @@ module pcie_sram (
 
 );
     
-    localparam DEPTH  = 1024;
+    localparam DEPTH  = SRAM_DEPTH;
     localparam DATA_W = DWORD_WIDTH;
     localparam ADDR_W = $clog2(DEPTH);
 

@@ -27,7 +27,7 @@ module gasket_tb_sva (
     // sequence: write_valid |=> [0:$] write_ready
     // sequence: data_valid |=> [0:$] data_ready
 
-endmodule: gasket_tb_sva
+endmodule: gasket_tb_sva4
 
 bind gasket_tb gasket_tb_sva u_sva (.*, .axi_bus(bus), .axi_bus(axi_bus));
 */
