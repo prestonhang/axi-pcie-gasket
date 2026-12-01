@@ -1,15 +1,15 @@
 
 
-/*
 module gasket_tb_sva (
-    input logic clk, rst_n,giv
-    input axi_bus bus, 
-    input pcie_bus pcie
+    input logic clk,
+    input logic rst_n,
+    axi_if bus,
+    pcie_if pcie
 );
 
 // there are 1024 32-bit memory locations to address - assume
-    as_read_addr_size: assume property(@(posedge clk) disable iff(~rst_n) ARADDR < 1024);
-    as_wr_addr_size: assume property(@(posedge clk) disable iff(~rst_n) AWADDR < 1024);
+    as_read_addr_size: assume property(@(posedge clk) disable iff(~rst_n) bus.ARADDR < 1024);
+    as_wr_addr_size: assume property(@(posedge clk) disable iff(~rst_n) bus.AWADDR < 1024);
 
 // parallel reads and writes are allowed - cover (we want to see it at least once)
 
@@ -27,7 +27,7 @@ module gasket_tb_sva (
     // sequence: write_valid |=> [0:$] write_ready
     // sequence: data_valid |=> [0:$] data_ready
 
-endmodule: gasket_tb_sva4
+endmodule: gasket_tb_sva
 
-bind gasket_tb gasket_tb_sva u_sva (.*, .axi_bus(bus), .axi_bus(axi_bus));
-*/
+bind gasket_tb gasket_tb_sva u_sva (.bus(axi_bus), .pcie(pcie_bus), .*);
+

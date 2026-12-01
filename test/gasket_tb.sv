@@ -132,6 +132,7 @@ task automatic axi_read(
 	output bit         timed_out,
 	input  bit         addr_valid     = 1,
 	input  bit         rready         = 1,
+	input  int         rready_delay   = 0,     // cycles RREADY stays low after the AR handshake
 	input  int         timeout_cycles = 100
 );
 	bit ar_to, r_to;
@@ -142,7 +143,7 @@ task automatic axi_read(
 	timed_out = 0;
 	expect_r  = addr_valid && rready;
 
-	axi_read_req(addr, addr_valid, rready);
+	axi_read_req(addr, addr_valid, rready && (rready_delay == 0));
 	axi_read_ack(ar_to, addr_valid, timeout_cycles);
 	if (ar_to) begin
 		timed_out = 1;
@@ -151,12 +152,14 @@ task automatic axi_read(
 	end
 
 	if (expect_r) begin
+		if (rready_delay > 0) begin
+			repeat (rready_delay) @(posedge clk);
+			axi_bus.RREADY <= 1'b1;
+		end
 		axi_read_data(resp, data, r_to, timeout_cycles);
 		timed_out = r_to;
 	end
-	else begin
-		axi_bus.RREADY <= 1'b0;
-	end
+	else axi_bus.RREADY <= 1'b0;
 endtask: axi_read
 
 
@@ -278,6 +281,8 @@ task automatic axi_write(
 	input  bit         addr_valid     = 1,
 	input  bit         data_valid     = 1,
 	input  bit         resp_ready     = 1,
+	input  logic [DWORD_WIDTH/8-1:0] strb = '1,
+	input  int         bready_delay   = 0,     // cycles BREADY stays low after AW/W complete
 	input  int         timeout_cycles = 100
 );
 	bit aw_w_to, b_to;
@@ -287,7 +292,8 @@ task automatic axi_write(
 	timed_out = 0;
 	expect_b  = addr_valid && data_valid && resp_ready;
 
-	axi_write_req(addr, data, addr_valid, data_valid, resp_ready);
+	axi_write_req(addr, data, addr_valid, data_valid,
+					resp_ready && (bready_delay == 0), strb);
 	axi_write_ack(aw_w_to, addr_valid, data_valid, timeout_cycles);
 	if (aw_w_to) begin
 		timed_out = 1;
@@ -296,12 +302,14 @@ task automatic axi_write(
 	end
 
 	if (expect_b) begin
+		if (bready_delay > 0) begin
+			repeat (bready_delay) @(posedge clk);
+			axi_bus.BREADY <= 1'b1;
+		end
 		axi_write_resp(resp, b_to, timeout_cycles);
 		timed_out = b_to;
 	end
-	else begin
-		axi_bus.BREADY <= 1'b0;   // no B phase; don't leave BREADY hanging
-	end
+	else axi_bus.BREADY <= 1'b0;
 endtask: axi_write
 
 localparam byte_offset = 4;
@@ -657,6 +665,74 @@ task automatic scenario_13(
 	$display("scenario_13 done: writer=%0d reader=%0d", w_errs, r_errs);
 endtask: scenario_13
 
+function automatic data_t merge_bytes(data_t old_d, data_t new_d, logic [DWORD_WIDTH/8-1:0] strb);
+	for (int b = 0; b < DWORD_WIDTH/8; b++)
+		if (strb[b]) old_d[b*8 +: 8] = new_d[b*8 +: 8];
+	return old_d;
+endfunction
+
+task automatic scenario_random(
+	input  int num_ops,
+	input  int max_gap,             // max idle cycles before each transaction
+	input  int max_ready_delay,     // max BREADY/RREADY delay
+	output int num_errors
+);
+	data_t      shadow [addr_t];
+	data_t      rd, wdata, exp;
+	logic [1:0] resp;
+	logic [DWORD_WIDTH/8-1:0] strb;
+	bit         to;
+	addr_t      addr;
+	axi_resp_t  resp_e;
+
+	num_errors = 0;
+
+	for (int n = 0; n < num_ops; n++) begin
+		repeat ($urandom_range(0, max_gap)) @(posedge clk);   // random VALID timing
+		addr = addr_t'($urandom_range(SRAM_DEPTH-1) * byte_offset);
+
+		if ($urandom_range(0, 1)) begin                      // ---- write ----
+			wdata = $urandom;
+			strb  = ($urandom_range(0, 3) == 0) ? $urandom_range(0, 15) : '1;
+			axi_write(.addr(addr), .data(wdata), .resp(resp), .timed_out(to),
+			          .strb(strb), .bready_delay($urandom_range(0, max_ready_delay)));
+			if (to) begin
+				$error("[%0t] rand op %0d: write 0x%0h timed out, aborting", $time, n, addr);
+				num_errors++;  break;
+			end
+			resp_e = axi_resp_t'(resp);
+			if (resp_e != AXI_OKAY) begin
+				$error("[%0t] rand op %0d: write 0x%0h returned %s", $time, n, addr, resp_e.name());
+				num_errors++;
+			end
+			else
+				shadow[addr] = merge_bytes(shadow.exists(addr) ? shadow[addr] : '0, wdata, strb);
+		end
+		else begin                                           // ---- read ----
+			axi_read(.addr(addr), .data(rd), .resp(resp), .timed_out(to),
+			         .rready_delay($urandom_range(0, max_ready_delay)));
+			if (to) begin
+				$error("[%0t] rand op %0d: read 0x%0h timed out, aborting", $time, n, addr);
+				num_errors++;  break;
+			end
+			resp_e = axi_resp_t'(resp);
+			if (resp_e != AXI_OKAY) begin
+				$error("[%0t] rand op %0d: read 0x%0h returned %s", $time, n, addr, resp_e.name());
+				num_errors++;
+			end
+			else begin
+				exp = shadow.exists(addr) ? shadow[addr] : '0;
+				if (rd !== exp) begin
+					$error("[%0t] rand op %0d: addr 0x%0h expected 0x%0h, got 0x%0h",
+					       $time, n, addr, exp, rd);
+					num_errors++;
+				end
+			end
+		end
+	end
+	$display("scenario_random done: %0d ops, %0d error(s)", num_ops, num_errors);
+endtask: scenario_random
+
 // draft test scenarios:
 /*
 	x1. valid writes to all addresses
@@ -685,7 +761,7 @@ endtask: scenario_13
 
 // testbench stimulus	
 	initial begin
-		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12, errs13, errs14;
+		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12, errs13, errs14, errs_rand;
 		logic [1:0] r;
 		bit         to;
 		data_t      rd;
@@ -713,6 +789,11 @@ endtask: scenario_13
 		scenario_1(data_t'(32'h5A5A_0000), errs1);
 		scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
 		scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
+
+		rst_sequence();
+		axi_drive_write_idle();
+		axi_drive_read_idle();
+		scenario_random(10000, 5, 5, errs_rand);
 
 		$finish;
 	end
