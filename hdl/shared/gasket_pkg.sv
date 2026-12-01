@@ -1,7 +1,9 @@
 package gasket_pkg;
 
     parameter DWORD_WIDTH = 32;
-    parameter ADDR_WIDTH = $clog2(1024);
+    parameter SRAM_DEPTH = 1024;
+    parameter ADDR_WIDTH = $clog2(SRAM_DEPTH) + 2;   // +2 for byte offset within a 32-bit word = 12
+
 
 typedef enum logic [1:0] {
     AXI_OKAY   = 2'b00,  // Successful access

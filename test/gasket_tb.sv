@@ -686,8 +686,11 @@ endtask: scenario_13
 // testbench stimulus	
 	initial begin
 		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12, errs13, errs14;
+		logic [1:0] r;
+		bit         to;
+		data_t      rd;
 		rst_sequence(); // consumes 3 clock cycles
-		
+
 		// valid writes to all addresses
 		scenario_1(data_t'(20), errs1);
 
