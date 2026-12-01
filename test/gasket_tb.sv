@@ -641,6 +641,43 @@ task automatic scenario_13(
 		join_any
 	end
 
+	for (int i = 0; i < 1024; i++) begin
+		addr     = addr_t'(i * byte_offset);
+		expected = base + data_t'(i);
+
+		// write
+		axi_write(.addr(addr), .data(expected),
+		          .resp(axi_response), .timed_out(timed_out));
+		if (timed_out) begin
+			$error("[%0t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
+			num_errors++;
+			break;
+		end
+		resp_e = axi_resp_t'(axi_response);
+		if (resp_e != AXI_OKAY) begin
+			$error("[%0t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
+			num_errors++;
+		end
+
+		// read back immediately
+		axi_read(.addr(addr), .data(rd_data),
+		         .resp(axi_response), .timed_out(timed_out));
+		if (timed_out) begin
+			$error("[%0t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
+			num_errors++;
+			break;
+		end
+		resp_e = axi_resp_t'(axi_response);
+		if (resp_e != AXI_OKAY) begin
+			$error("[%0t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
+			num_errors++;
+		end
+		else if (rd_data !== expected) begin
+			$error("[%0t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
+			       $time, addr, expected, rd_data);
+			num_errors++;
+		end
+	end
 
 	$display("scenario_13 done: %0d error(s)", num_errors);
 endtask: scenario_13
