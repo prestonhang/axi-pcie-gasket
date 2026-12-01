@@ -720,7 +720,7 @@ endtask: scenario_13
 // variable dump
 	initial begin
 		$dumpfile("gasket_tb.vcd");
-		$dumpvars(0, gasket_tb);
+		$dumpvars(0);
 	end
 
 endmodule: gasket_tb
