@@ -1,6 +1,7 @@
 package gasket_pkg;
 
     parameter DWORD_WIDTH = 32;
+    parameter ADDR_WIDTH = $clog2(1024);
 
 typedef enum logic [1:0] {
     AXI_OKAY   = 2'b00,  // Successful access
@@ -114,7 +115,7 @@ typedef union packed {
 
 // axi package components
 typedef logic [DWORD_WIDTH-1:0] data_t;
-typedef logic [DWORD_WIDTH-1:0] addr_t;
+typedef logic [ADDR_WIDTH-1:0] addr_t;
 
 typedef enum logic[3:0] {
         IDLE,

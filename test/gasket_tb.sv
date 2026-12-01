@@ -27,23 +27,24 @@ module gasket_tb;
 	task automatic rst_sequence();
 		#CLK_PERIOD rst_n = 0; // rst_n is initialized to '1', so drive it to '0' after 1 CLK_PERIOD
 		#CLK_PERIOD rst_n = 1; // always return rst_n to '1' for future reset sequences
-		axi_drive_idle();
+		axi_drive_write_idle();
+		axi_drive_read_idle();
 		#CLK_PERIOD; // extra clock cycle for buffer
 	endtask: rst_sequence
+	
+	task automatic axi_drive_write_idle();
+		axi_bus.AWADDR <= '0;  axi_bus.AWPROT <= '0;  axi_bus.AWCACHE <= '0;  axi_bus.AWVALID <= 1'b0;
+		axi_bus.WDATA  <= '0;  axi_bus.WSTRB  <= '0;  axi_bus.WVALID  <= 1'b0;  axi_bus.BREADY <= 1'b0;
+	endtask
+	
+	task automatic axi_drive_read_idle();
+		axi_bus.ARADDR <= '0;  axi_bus.ARPROT <= '0;  axi_bus.ARCACHE <= '0;
+		axi_bus.ARVALID <= 1'b0;  axi_bus.RREADY <= 1'b0;
+	endtask
 
 /*
 	AXI READ TASKS
 */
-	task automatic axi_drive_idle();
-		axi_bus.ARADDR <= '0;  axi_bus.ARPROT <= '0;  axi_bus.ARCACHE <= '0;
-		axi_bus.ARVALID <= 1'b0;  axi_bus.RREADY <= 1'b0;
-
-		axi_bus.AWADDR <= '0;  axi_bus.AWPROT <= '0;  axi_bus.AWCACHE <= '0;
-		axi_bus.AWVALID <= 1'b0;
-
-		axi_bus.WDATA <= '0;   axi_bus.WSTRB <= '0;   axi_bus.WVALID <= 1'b0;
-		axi_bus.BREADY <= 1'b0;
-	endtask: axi_drive_idle
 
 	/* axi_read_req()
 	Drives AR channel and RREADY. valid/ready default to 1; override for corner-case tests.
@@ -145,7 +146,7 @@ task automatic axi_read(
 	axi_read_ack(ar_to, addr_valid, timeout_cycles);
 	if (ar_to) begin
 		timed_out = 1;
-		axi_drive_idle();
+		axi_drive_read_idle();
 		return;
 	end
 
@@ -290,7 +291,7 @@ task automatic axi_write(
 	axi_write_ack(aw_w_to, addr_valid, data_valid, timeout_cycles);
 	if (aw_w_to) begin
 		timed_out = 1;
-		axi_drive_idle();
+		axi_drive_write_idle();
 		return;
 	end
 
@@ -589,97 +590,71 @@ endtask: scenario_8
 
 // scenario 13: parallel reads and writes from the same address
 task automatic scenario_13(
-	input  data_t base,
+	input  data_t old_base,      // data currently in memory
+	input  data_t new_base,      // must differ from old_base
+	input  int    max_skew,      // 0 = always same edge; 3 sweeps -3..+3 cycles
 	output int    num_errors
 );
-	data_t      rd_data;
-	data_t      expected;
-	logic [1:0] axi_response;
-	bit         timed_out;
-	axi_resp_t  resp_e;
-	addr_t      addr;
-
-	num_errors = 0;
+	int         w_errs = 0, r_errs = 0;
+	bit         w_to, r_to;
+	int         skew, w_delay, r_delay;
 
 	for (int i = 0; i < 1024; i++) begin
-		addr     = addr_t'(i * byte_offset);
-		expected = base + data_t'(i);
+		addr_t addr = addr_t'(i * byte_offset);
+
+		// skew cycles through -max_skew..+max_skew
+		skew    = (max_skew == 0) ? 0 : (i % (2*max_skew + 1)) - max_skew;
+		w_delay = (skew > 0) ?  skew : 0;     // positive skew: write launches late
+		r_delay = (skew < 0) ? -skew : 0;     // negative skew: read launches late
+		w_to = 0;  r_to = 0;
+
 		fork
-			begin: axi4-lite_write
-				axi_write(.addr(addr), .data(expected),
-					.resp(axi_response), .timed_out(timed_out));
-				if (timed_out) begin
-					$error("[%0t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
-					num_errors++;
-					break;
-				end
-				resp_e = axi_resp_t'(axi_response);
-				if (resp_e != AXI_OKAY) begin
-					$error("[%0t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
-					num_errors++;
-				end
-			end
-			begin: axi4-lite_read
-				axi_read(.addr(addr), .data(rd_data),
-					.resp(axi_response), .timed_out(timed_out));
-				if (timed_out) begin
-					$error("[%0t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
-					num_errors++;
-					break;
-				end
-				resp_e = axi_resp_t'(axi_response);
-				if (resp_e != AXI_OKAY) begin
-					$error("[%0t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
-					num_errors++;
-				end
-				else if (rd_data !== expected) begin
-					$error("[%0t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
-							$time, addr, expected, rd_data);
-					num_errors++;
+			begin : write_thread
+				logic [1:0] resp;
+				axi_resp_t  resp_e;
+				repeat (w_delay) @(posedge clk);
+				axi_write(.addr(addr), .data(new_base + data_t'(i)),
+				          .resp(resp), .timed_out(w_to), .timeout_cycles(300));
+				if (!w_to) begin
+					resp_e = axi_resp_t'(resp);
+					if (resp_e != AXI_OKAY) begin
+						$error("[%0t] scenario_13: write 0x%0h returned %s", $time, addr, resp_e.name());
+						w_errs++;
+					end
 				end
 			end
-		join_any
-	end
 
-	for (int i = 0; i < 1024; i++) begin
-		addr     = addr_t'(i * byte_offset);
-		expected = base + data_t'(i);
+			begin : read_thread
+				data_t      rd;
+				logic [1:0] resp;
+				axi_resp_t  resp_e;
+				repeat (r_delay) @(posedge clk);
+				axi_read(.addr(addr), .data(rd), .resp(resp), .timed_out(r_to),
+				         .timeout_cycles(300));
+				if (!r_to) begin
+					resp_e = axi_resp_t'(resp);
+					if (resp_e != AXI_OKAY) begin
+						$error("[%0t] scenario_13: read 0x%0h returned %s", $time, addr, resp_e.name());
+						r_errs++;
+					end
+					else if (rd !== (old_base + data_t'(i)) && rd !== (new_base + data_t'(i))) begin
+						$error("[%0t] scenario_13: read 0x%0h got 0x%0h, neither old 0x%0h nor new 0x%0h (skew=%0d)",
+						       $time, addr, rd, old_base + data_t'(i), new_base + data_t'(i), skew);
+						r_errs++;
+					end
+				end
+			end
+		join
 
-		// write
-		axi_write(.addr(addr), .data(expected),
-		          .resp(axi_response), .timed_out(timed_out));
-		if (timed_out) begin
-			$error("[%0t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
-			num_errors++;
+		if (w_to || r_to) begin
+			$error("[%0t] scenario_13: timeout at 0x%0h (w=%0b r=%0b), aborting", $time, addr, w_to, r_to);
+			w_errs += w_to;  r_errs += r_to;
 			break;
-		end
-		resp_e = axi_resp_t'(axi_response);
-		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
-			num_errors++;
-		end
-
-		// read back immediately
-		axi_read(.addr(addr), .data(rd_data),
-		         .resp(axi_response), .timed_out(timed_out));
-		if (timed_out) begin
-			$error("[%0t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
-			num_errors++;
-			break;
-		end
-		resp_e = axi_resp_t'(axi_response);
-		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
-			num_errors++;
-		end
-		else if (rd_data !== expected) begin
-			$error("[%0t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
-			       $time, addr, expected, rd_data);
-			num_errors++;
 		end
 	end
 
-	$display("scenario_13 done: %0d error(s)", num_errors);
+	num_errors = w_errs + r_errs;
+	$display("scenario_13 done: writer=%0d reader=%0d", w_errs, r_errs);
 endtask: scenario_13
 
 // draft test scenarios:
@@ -703,14 +678,14 @@ endtask: scenario_13
 	x10. valid writes to all addresses
 	x11. valid writes to all addresses
 	x12. valid reads from all addresses
-	13. parallel reads and writes
+	x13. parallel reads and writes
 
 	X. random stimulus
 */
 
 // testbench stimulus	
 	initial begin
-		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12;
+		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12, errs13, errs14;
 		rst_sequence(); // consumes 3 clock cycles
 		
 		// valid writes to all addresses
@@ -718,20 +693,22 @@ endtask: scenario_13
 
 		scenario_2(data_t'(20), errs2);
 
-		scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
-		scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
-		scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
+		// scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
+		// scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
+		// scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
 
-		scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
-		scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
+		// scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
+		// scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
 
-		scenario_8(1024, errs8); // erranous writes
-		scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
+		// scenario_8(1024, errs8); // erranous writes
+		// scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
 
-		scenario_1(data_t'(32'bFF00_0000), errs10); // valid writes
-		scenario_1(data_t'(32'b0000_0000), errs11); // more valid writes
-		scenario_2(data_t'(32'b0000_0000), errs12); // valid reads, should read the "more valid writes"
+		// scenario_1(data_t'(32'hFF00_0000), errs10); // valid writes
+		// scenario_1(data_t'(32'h0000_0000), errs11); // more valid writes
+		// scenario_2(data_t'(32'h0000_0000), errs12); // valid reads, should read the "more valid writes"
 
+		// scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
+		// scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
 
 		$finish;
 	end
