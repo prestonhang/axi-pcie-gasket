@@ -696,19 +696,19 @@ endtask: scenario_13
 
 		scenario_2(data_t'(20), errs2);
 
-		// scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
-		// scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
-		// scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
+		scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
+		scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
+		scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
 
-		// scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
-		// scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
+		scenario_6(data_t'(32'hDEAD_0000), 0, 0, 1024, errs6);   // in-valid address and data channels 
+		scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
 
-		// scenario_8(1024, errs8); // erranous writes
-		// scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
+		scenario_8(1024, errs8); // erranous writes
+		scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
 
-		// scenario_1(data_t'(32'hFF00_0000), errs10); // valid writes
-		// scenario_1(data_t'(32'h0000_0000), errs11); // more valid writes
-		// scenario_2(data_t'(32'h0000_0000), errs12); // valid reads, should read the "more valid writes"
+		scenario_1(data_t'(32'hFF00_0000), errs10); // valid writes
+		scenario_1(data_t'(32'h0000_0000), errs11); // more valid writes
+		scenario_2(data_t'(32'h0000_0000), errs12); // valid reads, should read the "more valid writes"
 
 		// scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
 		// scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
