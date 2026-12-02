@@ -1,1 +1,7 @@
+# simulation outputs (written to SIM/ by run_sim.sh)
+/SIM/work/
+/SIM/*.wlf
+/SIM/*.vcd
+/SIM/transcript
 /gen
+.DS_Store
