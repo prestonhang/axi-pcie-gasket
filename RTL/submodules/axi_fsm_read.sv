@@ -8,6 +8,7 @@
 * Capture the returned data and completion status.
 * Return the data/status through AXI R.
 * Hold the AXI response stable until RREADY is asserted.
+    Contributors: Preston Hang
 *********************************/
 module axi_fsm_read (
     axi_if.slave bus,               // AXI signals

@@ -1,3 +1,6 @@
+/*
+Contributors: Preston Hang
+*/
 import gasket_pkg::*;
 
 interface arbiter_if;

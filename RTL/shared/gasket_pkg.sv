@@ -1,3 +1,6 @@
+/*
+Contributors: Tyler Henderson, Preston Hang, Gally Huang, Nathan Habtemariam
+*/
 package gasket_pkg;
 
     parameter DWORD_WIDTH = 32;

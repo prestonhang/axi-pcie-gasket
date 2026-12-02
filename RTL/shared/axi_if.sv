@@ -1,3 +1,7 @@
+/*
+Contributors: Tyler Henderson, Preston Hang, Gally Huang, Nathan Habtemariam
+*/
+
 import gasket_pkg::*;
 
 interface axi_if(input logic clk, input logic rst_n);

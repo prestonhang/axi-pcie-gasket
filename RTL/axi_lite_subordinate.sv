@@ -6,6 +6,7 @@
 * AXI4-Lite
 *   Unable to perform burst transactions
 *   No Out-Of-Order
+Contributors: Preston Hang
 *********************************/
 module axi_lite_subordinate(
     axi_if.slave bus,
