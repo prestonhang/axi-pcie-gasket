@@ -59,7 +59,8 @@ module gasket_tb;
 
 	task automatic scn_end(input int errs);
 		string line;
-		time   dt = $time - scn_t0;
+		time   dt;
+		dt = $time - scn_t0;
 		line = $sformatf("%-4s %s  errors=%0d  %0t -> %0t (%0d cycles)",
 		                 scn_id, (errs == 0) ? "PASS" : "FAIL", errs, scn_t0, $time, dt / CLK_PERIOD);
 		$display("[%t] ---- %s", $time, line);
@@ -79,12 +80,14 @@ module gasket_tb;
 	// one line per transaction: start -> end time, latency, and result
 	task automatic log_txn(input string kind, input addr_t addr, input data_t data,
 	                       input logic [1:0] resp, input bit timed_out, input bit issued, input time t0);
-		string res;
+		string     res;
+		axi_resp_t resp_e;
 		if (!(verbose || scn_txns < SHOW_TXNS)) return;
+		resp_e = axi_resp_t'(resp);
 		scn_txns++;
 		if (!issued)        res = "not issued (VALID held low)";
 		else if (timed_out) res = "TIMEOUT";
-		else                res = $sformatf("%s in %0d cycles", (resp == 2'b00) ? "OKAY" : axi_resp_t'(resp).name(),
+		else                res = $sformatf("%s in %0d cycles", (resp_e == AXI_OKAY) ? "OKAY" : resp_e.name(),
 		                                    ($time - t0) / CLK_PERIOD);
 		$display("[%t]      %s %s addr=0x%03h data=0x%08h  %s", $time, scn_id, kind, addr, data, res);
 	endtask
@@ -194,8 +197,9 @@ task automatic axi_read(
 );
 	bit ar_to, r_to;
 	bit expect_r;
-	time t0 = $time;
+	time t0;
 
+	t0        = $time;
 	data      = 'x;
 	resp      = 2'bxx;
 	timed_out = 0;
@@ -347,8 +351,9 @@ task automatic axi_write(
 );
 	bit aw_w_to, b_to;
 	bit expect_b;
-	time t0 = $time;
+	time t0;
 
+	t0        = $time;
 	resp      = 2'bxx;
 	timed_out = 0;
 	expect_b  = addr_valid && data_valid && resp_ready;
