@@ -1,3 +1,6 @@
+/*
+Contributors: Preston Hang
+*/
 module axi_fsm_write (
     axi_if.slave    bus,
     arbiter_if.fsm  tx,

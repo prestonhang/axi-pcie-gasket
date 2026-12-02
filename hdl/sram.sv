@@ -1,3 +1,6 @@
+/*
+Contributors: Nathan Habtemariam
+*/
 module sram #(
     parameter int DEPTH     = 1024,
     parameter int DATA_W    = 32,
