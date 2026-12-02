@@ -23,6 +23,9 @@ module gasket_tb;
 		.axi_slv(axi_bus)
 	);
 
+// SVA Module
+	gasket_tb_sva u_sva (.clk(clk), .rst_n(rst_n), .bus(axi_bus), .pcie(pcie_bus));
+
 // reset sequence, consumes 3 clock cycles (3*CLK_PERIOD)
 	task automatic rst_sequence();
 		#CLK_PERIOD rst_n = 0; // rst_n is initialized to '1', so drive it to '0' after 1 CLK_PERIOD
@@ -312,7 +315,7 @@ task automatic axi_write(
 	else axi_bus.BREADY <= 1'b0;
 endtask: axi_write
 
-localparam byte_offset = 4;
+
 // valid writes of the provided data value to all addresses
 task automatic scenario_1(
 	input  data_t wr_data,
