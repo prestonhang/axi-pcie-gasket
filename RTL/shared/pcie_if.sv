@@ -3,7 +3,7 @@ References:
 https://raw.githubusercontent.com/osdev-jp/spec/refs/heads/main/PCI_Express_Base_4.0_Rev0.3_February19-2014.pdf
 https://support.microchip.com/s/article/Transaction-Layer-Packets
 xillybus.com/tutorials/pci-express-tlp-pcie-primer-tutorial-guide-1
-Contributors: Gally Huang
+Contributors: Gally Huang, Nathan Habtemariam
 */
 
 import gasket_pkg::*;
