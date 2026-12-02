@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 922 670" width="922" height="670" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="ah-dark" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a3f45"/></marker><marker id="ah-tb" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="ah-axi" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker><marker id="ah-arb" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5e4b8b"/></marker><marker id="ah-pcie" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b0651a"/></marker><marker id="ah-ep" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b7a3b"/></marker></defs>
+<rect x="0" y="0" width="922" height="670" fill="#ffffff"/>
+<text x="879.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0</text>
+<text x="854.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">1</text>
+<text x="829.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">2</text>
+<text x="804.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">3</text>
+<text x="779.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">4</text>
+<text x="754.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">5</text>
+<text x="729.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">6</text>
+<text x="704.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">7</text>
+<text x="679.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">8</text>
+<text x="654.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">9</text>
+<text x="629.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">10</text>
+<text x="604.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">11</text>
+<text x="579.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">12</text>
+<text x="554.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">13</text>
+<text x="529.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">14</text>
+<text x="504.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">15</text>
+<text x="479.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">16</text>
+<text x="454.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">17</text>
+<text x="429.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">18</text>
+<text x="404.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">19</text>
+<text x="379.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">20</text>
+<text x="354.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">21</text>
+<text x="329.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">22</text>
+<text x="304.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">23</text>
+<text x="279.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">24</text>
+<text x="254.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">25</text>
+<text x="229.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">26</text>
+<text x="204.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">27</text>
+<text x="179.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">28</text>
+<text x="154.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">29</text>
+<text x="129.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">30</text>
+<text x="104.5" y="26" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">31</text>
+<line x1="92" y1="33" x2="892" y2="33" stroke="#5b6470" stroke-width="0.8"/>
+<line x1="92" y1="30" x2="92" y2="36" stroke="#5b6470"/>
+<line x1="292" y1="30" x2="292" y2="36" stroke="#5b6470"/>
+<line x1="492" y1="30" x2="492" y2="36" stroke="#5b6470"/>
+<line x1="692" y1="30" x2="692" y2="36" stroke="#5b6470"/>
+<line x1="892" y1="30" x2="892" y2="36" stroke="#5b6470"/>
+<text x="92" y="64" font-size="14" font-weight="bold" text-anchor="start" fill="#1f2328" xml:space="preserve">MRd32 — Memory Read request</text>
+<text x="892" y="64" font-size="11.5" font-weight="normal" text-anchor="end" fill="#5b6470" xml:space="preserve" font-style="italic">axi_fsm_read → pcie_sram</text>
+<text x="80" y="97.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW0</text>
+<rect x="92" y="74" width="25" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="104.5" y="96" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<rect x="117" y="74" width="50" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="142.0" y="89" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Fmt</text>
+<text x="142.0" y="103" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">00</text>
+<rect x="167" y="74" width="125" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="229.5" y="89" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Type</text>
+<text x="229.5" y="103" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">00000</text>
+<rect x="292" y="74" width="350" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="467.0" y="89" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">TC · TH · TD · EP · Attr · AT</text>
+<text x="467.0" y="103" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">all 0</text>
+<rect x="642" y="74" width="250" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="767.0" y="89" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Length (DW)</text>
+<text x="767.0" y="103" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">1</text>
+<text x="80" y="133.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW1</text>
+<rect x="92" y="110" width="400" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="292.0" y="125" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Requester ID</text>
+<text x="292.0" y="139" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0x0000</text>
+<rect x="492" y="110" width="200" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="592.0" y="125" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Tag</text>
+<text x="592.0" y="139" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0x01</text>
+<rect x="692" y="110" width="100" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="742.0" y="125" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Last BE</text>
+<text x="742.0" y="139" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0</text>
+<rect x="792" y="110" width="100" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="842.0" y="125" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">First BE</text>
+<text x="842.0" y="139" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">F</text>
+<text x="80" y="169.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW2</text>
+<rect x="92" y="146" width="750" height="36" fill="#fbeadb" stroke="#b0651a" stroke-width="1"/>
+<text x="467.0" y="161" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Address [31:2]</text>
+<text x="467.0" y="175" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">ARADDR[31:2]</text>
+<rect x="842" y="146" width="50" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="867.0" y="168" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<text x="80" y="205.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW3</text>
+<rect x="92" y="182" width="800" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="492.0" y="204" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">unused (no payload) — slot is zero</text>
+<text x="92" y="254" font-size="14" font-weight="bold" text-anchor="start" fill="#1f2328" xml:space="preserve">MWr32 — Memory Write request (posted)</text>
+<text x="892" y="254" font-size="11.5" font-weight="normal" text-anchor="end" fill="#5b6470" xml:space="preserve" font-style="italic">axi_fsm_write → pcie_sram</text>
+<text x="80" y="287.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW0</text>
+<rect x="92" y="264" width="25" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="104.5" y="286" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<rect x="117" y="264" width="50" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="142.0" y="279" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Fmt</text>
+<text x="142.0" y="293" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">10</text>
+<rect x="167" y="264" width="125" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="229.5" y="279" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Type</text>
+<text x="229.5" y="293" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">00000</text>
+<rect x="292" y="264" width="350" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="467.0" y="279" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">TC · TH · TD · EP · Attr · AT</text>
+<text x="467.0" y="293" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">all 0</text>
+<rect x="642" y="264" width="250" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="767.0" y="279" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Length (DW)</text>
+<text x="767.0" y="293" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">1</text>
+<text x="80" y="323.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW1</text>
+<rect x="92" y="300" width="400" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="292.0" y="315" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Requester ID</text>
+<text x="292.0" y="329" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0x0000</text>
+<rect x="492" y="300" width="200" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="592.0" y="315" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Tag</text>
+<text x="592.0" y="329" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0x00</text>
+<rect x="692" y="300" width="100" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="742.0" y="315" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Last BE</text>
+<text x="742.0" y="329" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0</text>
+<rect x="792" y="300" width="100" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="842.0" y="315" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">First BE</text>
+<text x="842.0" y="329" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">WSTRB</text>
+<text x="80" y="359.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW2</text>
+<rect x="92" y="336" width="750" height="36" fill="#fbeadb" stroke="#b0651a" stroke-width="1"/>
+<text x="467.0" y="351" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Address [31:2]</text>
+<text x="467.0" y="365" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">AWADDR[31:2]</text>
+<rect x="842" y="336" width="50" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="867.0" y="358" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<text x="80" y="395.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW3</text>
+<rect x="92" y="372" width="800" height="36" fill="#e2f1e2" stroke="#3b7a3b" stroke-width="1"/>
+<text x="492.0" y="387" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Data payload</text>
+<text x="492.0" y="401" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">WDATA</text>
+<text x="92" y="444" font-size="14" font-weight="bold" text-anchor="start" fill="#1f2328" xml:space="preserve">CplD / Cpl — Completion</text>
+<text x="892" y="444" font-size="11.5" font-weight="normal" text-anchor="end" fill="#5b6470" xml:space="preserve" font-style="italic">pcie_sram → axi_fsm_read</text>
+<text x="80" y="477.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW0</text>
+<rect x="92" y="454" width="25" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="104.5" y="476" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<rect x="117" y="454" width="50" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="142.0" y="469" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Fmt</text>
+<text x="142.0" y="483" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">10 | 00</text>
+<rect x="167" y="454" width="125" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="229.5" y="469" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Type</text>
+<text x="229.5" y="483" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">01010</text>
+<rect x="292" y="454" width="350" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="467.0" y="469" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">TC · TH · TD · EP · Attr · AT</text>
+<text x="467.0" y="483" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">all 0</text>
+<rect x="642" y="454" width="250" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="767.0" y="469" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Length (DW)</text>
+<text x="767.0" y="483" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">1 | 0</text>
+<text x="80" y="513.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW1</text>
+<rect x="92" y="490" width="400" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="292.0" y="505" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Completer ID</text>
+<text x="292.0" y="519" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0x0000</text>
+<rect x="492" y="490" width="75" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="529.5" y="505" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Status</text>
+<text x="529.5" y="519" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">SC|UR</text>
+<rect x="567" y="490" width="25" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="579.5" y="505" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">BCM</text>
+<text x="579.5" y="519" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">0</text>
+<rect x="592" y="490" width="300" height="36" fill="#e9eef5" stroke="#4a5b70" stroke-width="1"/>
+<text x="742.0" y="505" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Byte Count</text>
+<text x="742.0" y="519" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">4 | 0</text>
+<text x="80" y="549.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW2</text>
+<rect x="92" y="526" width="400" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="292.0" y="541" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Requester ID</text>
+<text x="292.0" y="555" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">echoed</text>
+<rect x="492" y="526" width="200" height="36" fill="#ece6f5" stroke="#5e4b8b" stroke-width="1"/>
+<text x="592.0" y="541" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Tag</text>
+<text x="592.0" y="555" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">echoed</text>
+<rect x="692" y="526" width="25" height="36" fill="#f1f1f1" stroke="#9aa1a9" stroke-width="1"/>
+<text x="704.5" y="548" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R</text>
+<rect x="717" y="526" width="175" height="36" fill="#fbeadb" stroke="#b0651a" stroke-width="1"/>
+<text x="804.5" y="541" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Lower Addr</text>
+<text x="804.5" y="555" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">ARADDR[6:0]</text>
+<text x="80" y="585.0" font-size="12" font-weight="bold" text-anchor="end" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">DW3</text>
+<rect x="92" y="562" width="800" height="36" fill="#e2f1e2" stroke="#3b7a3b" stroke-width="1"/>
+<text x="492.0" y="577" font-size="11" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">Data payload</text>
+<text x="492.0" y="591" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-family="Menlo, Consolas, 'Courier New', monospace">SRAM[addr]  (0 on UR)</text>
+<rect x="92" y="620" width="14" height="14" fill="#e9eef5" stroke="#4a5b70"/>
+<text x="112" y="631.5" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2328" xml:space="preserve">Header</text>
+<rect x="222" y="620" width="14" height="14" fill="#ece6f5" stroke="#5e4b8b"/>
+<text x="242" y="631.5" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2328" xml:space="preserve">IDs / tag</text>
+<rect x="352" y="620" width="14" height="14" fill="#fbeadb" stroke="#b0651a"/>
+<text x="372" y="631.5" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2328" xml:space="preserve">Address</text>
+<rect x="482" y="620" width="14" height="14" fill="#e2f1e2" stroke="#3b7a3b"/>
+<text x="502" y="631.5" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2328" xml:space="preserve">Data</text>
+<rect x="612" y="620" width="14" height="14" fill="#f1f1f1" stroke="#9aa1a9"/>
+<text x="632" y="631.5" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2328" xml:space="preserve">Reserved / zero</text>
+<text x="92" y="656" font-size="11" font-weight="normal" text-anchor="start" fill="#5b6470" xml:space="preserve" font-style="italic">All TLPs travel as one 128-bit beat on pcie_if (tx_data / rx_data = 4 DWORDs, tx_last = 1). Values shown are what the RTL drives.</text>
+
+</svg>

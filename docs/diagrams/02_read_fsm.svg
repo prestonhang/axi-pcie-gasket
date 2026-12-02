@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 268.0" width="1168" height="268.0" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="ah-dark" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a3f45"/></marker><marker id="ah-tb" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="ah-axi" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker><marker id="ah-arb" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5e4b8b"/></marker><marker id="ah-pcie" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b0651a"/></marker><marker id="ah-ep" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b7a3b"/></marker></defs>
+<rect x="0" y="0" width="1168" height="268.0" fill="#ffffff"/>
+<rect x="78" y="59.0" width="172" height="72" rx="12" fill="#e3edf9" stroke="#2f5d8a" stroke-width="2"/>
+<text x="164.0" y="89" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#2f5d8a" xml:space="preserve">IDLE</text>
+<text x="164.0" y="112" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2328" xml:space="preserve">wait for read address</text>
+<rect x="374" y="59.0" width="172" height="72" rx="12" fill="#e3edf9" stroke="#2f5d8a" stroke-width="2"/>
+<text x="460.0" y="89" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#2f5d8a" xml:space="preserve">TX_MRD</text>
+<text x="460.0" y="112" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2328" xml:space="preserve">send read request</text>
+<rect x="670" y="59.0" width="172" height="72" rx="12" fill="#e3edf9" stroke="#2f5d8a" stroke-width="2"/>
+<text x="756.0" y="89" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#2f5d8a" xml:space="preserve">WAIT_CPLD</text>
+<text x="756.0" y="112" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2328" xml:space="preserve">wait for completion</text>
+<rect x="966" y="59.0" width="172" height="72" rx="12" fill="#e3edf9" stroke="#2f5d8a" stroke-width="2"/>
+<text x="1052.0" y="89" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#2f5d8a" xml:space="preserve">DRIVE_DATA</text>
+<text x="1052.0" y="112" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2328" xml:space="preserve">return read data</text>
+<path d="M250,95 L374,95" fill="none" stroke="#3a3f45" stroke-width="1.8" marker-end="url(#ah-dark)"/>
+<text x="312.0" y="83" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">AR handshake</text>
+<path d="M546,95 L670,95" fill="none" stroke="#3a3f45" stroke-width="1.8" marker-end="url(#ah-dark)"/>
+<text x="608.0" y="83" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">MRd sent</text>
+<path d="M842,95 L966,95" fill="none" stroke="#3a3f45" stroke-width="1.8" marker-end="url(#ah-dark)"/>
+<text x="904.0" y="83" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">CplD received</text>
+<path d="M1052.0,131.0 V183.0 H164.0 V131.0" fill="none" stroke="#3a3f45" stroke-width="1.8" marker-end="url(#ah-dark)"/>
+<text x="608.0" y="203.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2328" xml:space="preserve">R handshake</text>
+<circle cx="30" cy="95" r="4.5" fill="#3a3f45"/>
+<path d="M30,95 L78,95" fill="none" stroke="#3a3f45" stroke-width="1.8" marker-end="url(#ah-dark)"/>
+<text x="30" y="117" font-size="11" font-weight="normal" text-anchor="middle" fill="#5b6470" xml:space="preserve" font-style="italic">reset</text>
+<text x="20" y="252.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#5b6470" xml:space="preserve" font-style="italic">RRESP is OKAY for a successful CplD, otherwise SLVERR. ARREADY stays low while a write is in progress.</text>
+
+</svg>
