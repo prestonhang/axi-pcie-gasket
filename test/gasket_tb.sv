@@ -35,6 +35,60 @@ module gasket_tb;
 		#CLK_PERIOD; // extra clock cycle for buffer
 	endtask: rst_sequence
 	
+/*
+	REPORTING
+	Each scenario prints a header and a PASS/FAIL line with its start time and length.
+	Inside a scenario, the first SHOW_TXNS transactions are logged so the traffic is visible,
+	and at most MAX_ERR_MSGS error messages are printed (the error count stays exact).
+	Run with +verbose to log every transaction. A summary table prints at the end.
+*/
+	localparam int MAX_ERR_MSGS = 5;
+	localparam int SHOW_TXNS    = 2;
+
+	bit     verbose;
+	string  scn_id;                 // label of the running scenario, e.g. "S4"
+	int     scn_txns, scn_msgs;     // transactions logged / error messages printed in this scenario
+	time    scn_t0;
+	int     n_pass, n_fail, total_errs;
+	string  summary[$];
+
+	task automatic scn_begin(input string id, input string desc);
+		scn_id = id;  scn_txns = 0;  scn_msgs = 0;  scn_t0 = $time;
+		$display("\n[%t] ==== %s: %s", $time, id, desc);
+	endtask
+
+	task automatic scn_end(input int errs);
+		string line;
+		time   dt = $time - scn_t0;
+		line = $sformatf("%-4s %s  errors=%0d  %0t -> %0t (%0d cycles)",
+		                 scn_id, (errs == 0) ? "PASS" : "FAIL", errs, scn_t0, $time, dt / CLK_PERIOD);
+		$display("[%t] ---- %s", $time, line);
+		summary.push_back(line);
+		total_errs += errs;
+		if (errs == 0) n_pass++; else n_fail++;
+	endtask
+
+	// true while this scenario is still allowed to print error messages
+	function automatic bit show_err();
+		scn_msgs++;
+		if (scn_msgs == MAX_ERR_MSGS + 1)
+			$display("[%t]      (%s: further error messages suppressed)", $time, scn_id);
+		return scn_msgs <= MAX_ERR_MSGS;
+	endfunction
+
+	// one line per transaction: start -> end time, latency, and result
+	task automatic log_txn(input string kind, input addr_t addr, input data_t data,
+	                       input logic [1:0] resp, input bit timed_out, input bit issued, input time t0);
+		string res;
+		if (!(verbose || scn_txns < SHOW_TXNS)) return;
+		scn_txns++;
+		if (!issued)        res = "not issued (VALID held low)";
+		else if (timed_out) res = "TIMEOUT";
+		else                res = $sformatf("%s in %0d cycles", (resp == 2'b00) ? "OKAY" : axi_resp_t'(resp).name(),
+		                                    ($time - t0) / CLK_PERIOD);
+		$display("[%t]      %s %s addr=0x%03h data=0x%08h  %s", $time, scn_id, kind, addr, data, res);
+	endtask
+
 	task automatic axi_drive_write_idle();
 		axi_bus.AWADDR <= '0;  axi_bus.AWPROT <= '0;  axi_bus.AWCACHE <= '0;  axi_bus.AWVALID <= 1'b0;
 		axi_bus.WDATA  <= '0;  axi_bus.WSTRB  <= '0;  axi_bus.WVALID  <= 1'b0;  axi_bus.BREADY <= 1'b0;
@@ -83,7 +137,7 @@ module gasket_tb;
 					begin
 						repeat (timeout_cycles) @(posedge clk);
 						timed_out = 1;
-						$error("[%0t] AXI4-Lite AR handshake timeout (%0d cycles)", $time, timeout_cycles);
+						if (show_err()) $error("[%t] AXI4-Lite AR handshake timeout (%0d cycles)", $time, timeout_cycles);
 					end
 				join_any
 				disable fork;
@@ -119,7 +173,7 @@ module gasket_tb;
 				begin
 					repeat (timeout_cycles) @(posedge clk);
 					timed_out = 1;
-					$error("[%0t] AXI4-Lite R handshake timeout (%0d cycles)", $time, timeout_cycles);
+					if (show_err()) $error("[%t] AXI4-Lite R handshake timeout (%0d cycles)", $time, timeout_cycles);
 				end
 			join_any
 			disable fork;
@@ -140,6 +194,7 @@ task automatic axi_read(
 );
 	bit ar_to, r_to;
 	bit expect_r;
+	time t0 = $time;
 
 	data      = 'x;
 	resp      = 2'bxx;
@@ -151,6 +206,7 @@ task automatic axi_read(
 	if (ar_to) begin
 		timed_out = 1;
 		axi_drive_read_idle();
+		log_txn("RD", addr, data, resp, 1, 1, t0);
 		return;
 	end
 
@@ -163,6 +219,7 @@ task automatic axi_read(
 		timed_out = r_to;
 	end
 	else axi_bus.RREADY <= 1'b0;
+	log_txn("RD", addr, data, resp, timed_out, expect_r, t0);
 endtask: axi_read
 
 
@@ -231,7 +288,7 @@ endtask: axi_read
 				begin : watchdog
 					repeat (timeout_cycles) @(posedge clk);
 					timed_out = 1;
-					$error("[%0t] AXI4-Lite AW/W handshake timeout (%0d cycles)", $time, timeout_cycles);
+					if (show_err()) $error("[%t] AXI4-Lite AW/W handshake timeout (%0d cycles)", $time, timeout_cycles);
 				end
 			join_any
 			disable fork;
@@ -266,7 +323,7 @@ endtask: axi_read
 				begin
 					repeat (timeout_cycles) @(posedge clk);
 					timed_out = 1;
-					$error("[%0t] AXI4-Lite B handshake timeout (%0d cycles)", $time, timeout_cycles);
+					if (show_err()) $error("[%t] AXI4-Lite B handshake timeout (%0d cycles)", $time, timeout_cycles);
 				end
 			join_any
 			disable fork;
@@ -290,6 +347,7 @@ task automatic axi_write(
 );
 	bit aw_w_to, b_to;
 	bit expect_b;
+	time t0 = $time;
 
 	resp      = 2'bxx;
 	timed_out = 0;
@@ -301,6 +359,7 @@ task automatic axi_write(
 	if (aw_w_to) begin
 		timed_out = 1;
 		axi_drive_write_idle();
+		log_txn("WR", addr, data, resp, 1, 1, t0);
 		return;
 	end
 
@@ -313,6 +372,7 @@ task automatic axi_write(
 		timed_out = b_to;
 	end
 	else axi_bus.BREADY <= 1'b0;
+	log_txn("WR", addr, data, resp, timed_out, expect_b, t0);
 endtask: axi_write
 
 
@@ -335,20 +395,19 @@ task automatic scenario_1(
 		          .resp(axi_response), .timed_out(timed_out));
 
 		if (timed_out) begin
-			$error("[%0t] scenario_1: write to 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_1: write to 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break;                              // DUT is likely hung
 		end
 		else begin
 			resp_e = axi_resp_t'(axi_response);
 			if (resp_e != AXI_OKAY) begin
-				$error("[%0t] scenario_1: write to 0x%0h returned %s", $time, addr, resp_e.name());
+				if (show_err()) $error("[%t] scenario_1: write to 0x%0h returned %s", $time, addr, resp_e.name());
 				num_errors++;
 			end
 		end
 	end
 
-	$display("scenario_1 done: %0d error(s)", num_errors);
 endtask: scenario_1
 
 // valid reads from all addresses; expects data written by scenario_1(wr_data)
@@ -373,25 +432,24 @@ task automatic scenario_2(
 		         .resp(axi_response), .timed_out(timed_out));
 
 		if (timed_out) begin
-			$error("[%0t] scenario_2: read from 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_2: read from 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break; // DUT is likely hung                                 
 		end
 		else begin
 			resp_e = axi_resp_t'(axi_response);
 			if (resp_e != AXI_OKAY) begin
-				$error("[%0t] scenario_2: read from 0x%0h returned %s", $time, addr, resp_e.name());
+				if (show_err()) $error("[%t] scenario_2: read from 0x%0h returned %s", $time, addr, resp_e.name());
 				num_errors++;
 			end
 			else if (rd_data !== expected) begin
-				$error("[%0t] scenario_2: addr 0x%0h expected 0x%0h, got 0x%0h",
+				if (show_err()) $error("[%t] scenario_2: addr 0x%0h expected 0x%0h, got 0x%0h",
 				       $time, addr, expected, rd_data);
 				num_errors++;
 			end
 		end
 	end
 
-	$display("scenario_2 done: %0d error(s)", num_errors);
 endtask: scenario_2
 
 // overwrite initial writes; per address: read old value, check it, then write the new value
@@ -418,17 +476,17 @@ task automatic scenario_3(
 		         .resp(axi_response), .timed_out(timed_out));
 
 		if (timed_out) begin
-			$error("[%0t] scenario_3: read from 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_3: read from 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break;
 		end
 		resp_e = axi_resp_t'(axi_response);
 		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_3: read from 0x%0h returned %s", $time, addr, resp_e.name());
+			if (show_err()) $error("[%t] scenario_3: read from 0x%0h returned %s", $time, addr, resp_e.name());
 			num_errors++;
 		end
 		else if (rd_data !== expected_old) begin
-			$error("[%0t] scenario_3: addr 0x%0h expected old 0x%0h, got 0x%0h",
+			if (show_err()) $error("[%t] scenario_3: addr 0x%0h expected old 0x%0h, got 0x%0h",
 			       $time, addr, expected_old, rd_data);
 			num_errors++;
 		end
@@ -438,18 +496,17 @@ task automatic scenario_3(
 		          .resp(axi_response), .timed_out(timed_out));
 
 		if (timed_out) begin
-			$error("[%0t] scenario_3: write to 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_3: write to 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break;
 		end
 		resp_e = axi_resp_t'(axi_response);
 		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_3: write to 0x%0h returned %s", $time, addr, resp_e.name());
+			if (show_err()) $error("[%t] scenario_3: write to 0x%0h returned %s", $time, addr, resp_e.name());
 			num_errors++;
 		end
 	end
 
-	$display("scenario_3 done: %0d error(s)", num_errors);
 endtask: scenario_3
 
 // scenario 5: write then sequential read to/from the same address, for every address
@@ -474,13 +531,13 @@ task automatic scenario_5(
 		axi_write(.addr(addr), .data(expected),
 		          .resp(axi_response), .timed_out(timed_out));
 		if (timed_out) begin
-			$error("[%0t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_5: write to 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break;
 		end
 		resp_e = axi_resp_t'(axi_response);
 		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
+			if (show_err()) $error("[%t] scenario_5: write to 0x%0h returned %s", $time, addr, resp_e.name());
 			num_errors++;
 		end
 
@@ -488,23 +545,22 @@ task automatic scenario_5(
 		axi_read(.addr(addr), .data(rd_data),
 		         .resp(axi_response), .timed_out(timed_out));
 		if (timed_out) begin
-			$error("[%0t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
+			if (show_err()) $error("[%t] scenario_5: read from 0x%0h timed out, aborting", $time, addr);
 			num_errors++;
 			break;
 		end
 		resp_e = axi_resp_t'(axi_response);
 		if (resp_e != AXI_OKAY) begin
-			$error("[%0t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
+			if (show_err()) $error("[%t] scenario_5: read from 0x%0h returned %s", $time, addr, resp_e.name());
 			num_errors++;
 		end
 		else if (rd_data !== expected) begin
-			$error("[%0t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
+			if (show_err()) $error("[%t] scenario_5: addr 0x%0h expected 0x%0h, got 0x%0h",
 			       $time, addr, expected, rd_data);
 			num_errors++;
 		end
 	end
 
-	$display("scenario_5 done: %0d error(s)", num_errors);
 endtask: scenario_5
 
 // invalid writes: withhold AWVALID and/or WVALID; the DUT must not respond or modify memory
@@ -524,7 +580,7 @@ task automatic scenario_6(
 	timeout_ok = (addr_valid != data_valid);   // AW-only / W-only: subordinate may legally stall
 
 	if (addr_valid && data_valid) begin
-		$error("scenario_6: both valid bits set, ending task and not proceeding with valid writes with dirty data");
+		if (show_err()) $error("scenario_6: both valid bits set, ending task and not proceeding with valid writes with dirty data");
 		num_errors++;
 		return;
 	end
@@ -538,7 +594,7 @@ task automatic scenario_6(
 		          .timeout_cycles(10)); // can shorten number of stall cycles
 		// timeout gate
 		if (timed_out && !timeout_ok) begin
-			$error("[%0t] scenario_6: unexpected timeout at 0x%0h", $time, addr);
+			if (show_err()) $error("[%t] scenario_6: unexpected timeout at 0x%0h", $time, addr);
 			num_errors++;
 			break;
 		end
@@ -547,15 +603,13 @@ task automatic scenario_6(
 		repeat (4) begin
 			@(posedge clk); // bvalid would appear 4 clock cycles later 
 			if (axi_bus.BVALID === 1'b1) begin
-				$error("[%0t] scenario_6: BVALID asserted for incomplete write at 0x%0h", $time, addr);
+				if (show_err()) $error("[%t] scenario_6: BVALID asserted for incomplete write at 0x%0h", $time, addr);
 				num_errors++;
 				break;
 			end
 		end
 	end
 
-	$display("scenario_6 (aw_valid=%0b, w_valid=%0b) done: %0d error(s)",
-	         addr_valid, data_valid, num_errors);
 endtask: scenario_6
 
 // invalid reads: ARVALID held low; the DUT must not respond, and is self-checked
@@ -579,7 +633,7 @@ task automatic scenario_8(
 
 		if (timed_out) begin
 			// with no ARVALID nothing is waited on, so this shouldn't happen
-			$error("[%0t] scenario_8: unexpected timeout at 0x%0h", $time, addr);
+			if (show_err()) $error("[%t] scenario_8: unexpected timeout at 0x%0h", $time, addr);
 			num_errors++;
 			break;
 		end
@@ -588,7 +642,7 @@ task automatic scenario_8(
 		repeat (4) begin
 			@(posedge clk);
 			if (axi_bus.RVALID === 1'b1) begin
-				$error("[%0t] scenario_8: RVALID asserted without a read request (addr 0x%0h)",
+				if (show_err()) $error("[%t] scenario_8: RVALID asserted without a read request (addr 0x%0h)",
 				       $time, addr);
 				num_errors++;
 				break;
@@ -596,7 +650,6 @@ task automatic scenario_8(
 		end
 	end
 
-	$display("scenario_8 done: %0d error(s)", num_errors);
 endtask: scenario_8
 
 // scenario 13: parallel reads and writes from the same address
@@ -629,7 +682,7 @@ task automatic scenario_13(
 				if (!w_to) begin
 					resp_e = axi_resp_t'(resp);
 					if (resp_e != AXI_OKAY) begin
-						$error("[%0t] scenario_13: write 0x%0h returned %s", $time, addr, resp_e.name());
+						if (show_err()) $error("[%t] scenario_13: write 0x%0h returned %s", $time, addr, resp_e.name());
 						w_errs++;
 					end
 				end
@@ -645,11 +698,11 @@ task automatic scenario_13(
 				if (!r_to) begin
 					resp_e = axi_resp_t'(resp);
 					if (resp_e != AXI_OKAY) begin
-						$error("[%0t] scenario_13: read 0x%0h returned %s", $time, addr, resp_e.name());
+						if (show_err()) $error("[%t] scenario_13: read 0x%0h returned %s", $time, addr, resp_e.name());
 						r_errs++;
 					end
 					else if (rd !== (old_base + data_t'(i)) && rd !== (new_base + data_t'(i))) begin
-						$error("[%0t] scenario_13: read 0x%0h got 0x%0h, neither old 0x%0h nor new 0x%0h (skew=%0d)",
+						if (show_err()) $error("[%t] scenario_13: read 0x%0h got 0x%0h, neither old 0x%0h nor new 0x%0h (skew=%0d)",
 						       $time, addr, rd, old_base + data_t'(i), new_base + data_t'(i), skew);
 						r_errs++;
 					end
@@ -658,14 +711,13 @@ task automatic scenario_13(
 		join
 
 		if (w_to || r_to) begin
-			$error("[%0t] scenario_13: timeout at 0x%0h (w=%0b r=%0b), aborting", $time, addr, w_to, r_to);
+			if (show_err()) $error("[%t] scenario_13: timeout at 0x%0h (w=%0b r=%0b), aborting", $time, addr, w_to, r_to);
 			w_errs += w_to;  r_errs += r_to;
 			break;
 		end
 	end
 
 	num_errors = w_errs + r_errs;
-	$display("scenario_13 done: writer=%0d reader=%0d", w_errs, r_errs);
 endtask: scenario_13
 
 function automatic data_t merge_bytes(data_t old_d, data_t new_d, logic [DWORD_WIDTH/8-1:0] strb);
@@ -700,12 +752,12 @@ task automatic scenario_random(
 			axi_write(.addr(addr), .data(wdata), .resp(resp), .timed_out(to),
 			          .strb(strb), .bready_delay($urandom_range(0, max_ready_delay)));
 			if (to) begin
-				$error("[%0t] rand op %0d: write 0x%0h timed out, aborting", $time, n, addr);
+				if (show_err()) $error("[%t] rand op %0d: write 0x%0h timed out, aborting", $time, n, addr);
 				num_errors++;  break;
 			end
 			resp_e = axi_resp_t'(resp);
 			if (resp_e != AXI_OKAY) begin
-				$error("[%0t] rand op %0d: write 0x%0h returned %s", $time, n, addr, resp_e.name());
+				if (show_err()) $error("[%t] rand op %0d: write 0x%0h returned %s", $time, n, addr, resp_e.name());
 				num_errors++;
 			end
 			else
@@ -715,25 +767,24 @@ task automatic scenario_random(
 			axi_read(.addr(addr), .data(rd), .resp(resp), .timed_out(to),
 			         .rready_delay($urandom_range(0, max_ready_delay)));
 			if (to) begin
-				$error("[%0t] rand op %0d: read 0x%0h timed out, aborting", $time, n, addr);
+				if (show_err()) $error("[%t] rand op %0d: read 0x%0h timed out, aborting", $time, n, addr);
 				num_errors++;  break;
 			end
 			resp_e = axi_resp_t'(resp);
 			if (resp_e != AXI_OKAY) begin
-				$error("[%0t] rand op %0d: read 0x%0h returned %s", $time, n, addr, resp_e.name());
+				if (show_err()) $error("[%t] rand op %0d: read 0x%0h returned %s", $time, n, addr, resp_e.name());
 				num_errors++;
 			end
 			else begin
 				exp = shadow.exists(addr) ? shadow[addr] : '0;
 				if (rd !== exp) begin
-					$error("[%0t] rand op %0d: addr 0x%0h expected 0x%0h, got 0x%0h",
+					if (show_err()) $error("[%t] rand op %0d: addr 0x%0h expected 0x%0h, got 0x%0h",
 					       $time, n, addr, exp, rd);
 					num_errors++;
 				end
 			end
 		end
 	end
-	$display("scenario_random done: %0d ops, %0d error(s)", num_ops, num_errors);
 endtask: scenario_random
 
 // draft test scenarios:
@@ -762,42 +813,41 @@ endtask: scenario_random
 	X. random stimulus
 */
 
-// testbench stimulus	
+// testbench stimulus
 	initial begin
-		int errs1, errs2, errs3, errs4, errs5, errs6, errs7, errs8, errs9, errs10, errs11, errs12, errs13, errs14, errs_rand;
-		logic [1:0] r;
-		bit         to;
-		data_t      rd;
+		int e;
+		$timeformat(-9, 0, " ns", 10);
+		verbose = $test$plusargs("verbose");
+		$display("[%t] gasket_tb: %0d SRAM words, clk %0d ns, verbose=%0b", $time, SRAM_DEPTH, CLK_PERIOD, verbose);
 		rst_sequence(); // consumes 3 clock cycles
+		$display("[%t] reset released", $time);
 
-		// valid writes to all addresses
-		scenario_1(data_t'(20), errs1);
-
-		scenario_2(data_t'(20), errs2);
-
-		scenario_3(data_t'(20), data_t'(32'hA5A5_0000), errs3);
-		scenario_2(data_t'(32'hA5A5_0000), errs4);   // scenario 4: read after write
-		scenario_5(data_t'(32'h5A5A_0000), errs5); // write to address, and read directly afterwards
-
-		scenario_6(data_t'(32'hDEAD_0000), 0, 0, SRAM_DEPTH, errs6);   // in-valid address and data channels 
-		scenario_2(data_t'(32'h5A5A_0000), errs7);              // scenario 7: valid reads of all addresses to verify
-
-		scenario_8(SRAM_DEPTH, errs8); // erranous writes
-		scenario_2(data_t'(32'h5A5A_0000), errs9);   // DUT should still be alive, original memory intact
-
-		scenario_1(data_t'(32'hFF00_0000), errs10); // valid writes
-		scenario_1(data_t'(32'h0000_0000), errs11); // more valid writes
-		scenario_2(data_t'(32'h0000_0000), errs12); // valid reads, should read the "more valid writes"
-
-		scenario_1(data_t'(32'h5A5A_0000), errs1);
-		scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, errs13);
-		scenario_2(data_t'(32'h1234_0000), errs14);   // every address must now hold the new data
+		scn_begin("S1",  "write every word (base 0x14)");               scenario_1(data_t'(20), e);                     scn_end(e);
+		scn_begin("S2",  "read every word, expect S1 data");             scenario_2(data_t'(20), e);                     scn_end(e);
+		scn_begin("S3",  "read old value, then overwrite (0xA5A5_xxxx)"); scenario_3(data_t'(20), data_t'(32'hA5A5_0000), e); scn_end(e);
+		scn_begin("S4",  "read every word, expect S3 data");             scenario_2(data_t'(32'hA5A5_0000), e);          scn_end(e);
+		scn_begin("S5",  "write then read back each word (0x5A5A_xxxx)"); scenario_5(data_t'(32'h5A5A_0000), e);          scn_end(e);
+		scn_begin("S6",  "writes with AWVALID=0, WVALID=0: no B expected"); scenario_6(data_t'(32'hDEAD_0000), 0, 0, SRAM_DEPTH, e); scn_end(e);
+		scn_begin("S7",  "read every word, memory unchanged by S6");     scenario_2(data_t'(32'h5A5A_0000), e);          scn_end(e);
+		scn_begin("S8",  "reads with ARVALID=0: no R expected");         scenario_8(SRAM_DEPTH, e);                      scn_end(e);
+		scn_begin("S9",  "read every word, DUT alive and memory intact"); scenario_2(data_t'(32'h5A5A_0000), e);          scn_end(e);
+		scn_begin("S10", "write every word (0xFF00_xxxx)");              scenario_1(data_t'(32'hFF00_0000), e);          scn_end(e);
+		scn_begin("S11", "write every word again (0x0000_xxxx)");        scenario_1(data_t'(32'h0000_0000), e);          scn_end(e);
+		scn_begin("S12", "read every word, expect S11 data");            scenario_2(data_t'(32'h0000_0000), e);          scn_end(e);
+		scn_begin("S13a","refill memory for S13 (0x5A5A_xxxx)");         scenario_1(data_t'(32'h5A5A_0000), e);          scn_end(e);
+		scn_begin("S13", "parallel read + write per word, skew -3..+3");  scenario_13(data_t'(32'h5A5A_0000), data_t'(32'h1234_0000), 3, e); scn_end(e);
+		scn_begin("S14", "read every word, expect S13 data");            scenario_2(data_t'(32'h1234_0000), e);          scn_end(e);
 
 		rst_sequence();
-		axi_drive_write_idle();
-		axi_drive_read_idle();
-		scenario_random(10000, 5, 5, errs_rand);
+		$display("\n[%t] reset applied (memory cleared)", $time);
+		scn_begin("RND", "10000 random reads/writes, random WSTRB and delays"); scenario_random(10000, 5, 5, e);       scn_end(e);
 
+		$display("\n================================ SUMMARY ================================");
+		foreach (summary[i]) $display("  %s", summary[i]);
+		$display("  %0d passed, %0d failed, %0d total error(s), finished at %t", n_pass, n_fail, total_errs, $time);
+		if (n_fail == 0) $display("  RESULT: ALL TESTS PASSED");
+		else             $display("  RESULT: %0d SCENARIO(S) FAILED", n_fail);
+		$display("=========================================================================");
 		$finish;
 	end
 	
