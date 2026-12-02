@@ -8,7 +8,6 @@ module gasket_tb;
 	logic clk = 0;
     logic rst_n = 1;
 
-
 // clock instantiation
 	always #(CLK_PERIOD/2) clk = ~clk;
 
